@@ -1,0 +1,15 @@
+# Ignorăm baza de date SQLite
+/data/*.db
+
+# Ignorăm folderele de sistem ale Docker
+.docker/
+
+# Ignorăm fișierele de log ale Apache/PHP
+*.log
+
+# Fișiere specifice sistemului de operare
+.DS_Store
+Thumbs.db
+
+# Opțional: ignorăm folderul de idei/setări ale VS Code
+.vscode/
