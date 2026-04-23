@@ -1,0 +1,8 @@
+services:
+  app:
+    image: php:8.2-apache
+    container_name: dew_server
+    volumes:
+      - .:/var/www/html
+    ports:
+      - "8081:80"
