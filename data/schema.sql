@@ -5,15 +5,22 @@ CREATE TABLE IF NOT EXISTS drugs (
     category TEXT
 );
 
+--Tabel nou pt unitati de masura
+CREATE TABLE IF NOT EXISTS units (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
+
 --Tabel pt confiscari (+ tinem aici si "stocul" magazinului)
 CREATE TABLE IF NOT EXISTS seizures (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     drug_id INTEGER,
     quantity REAL NOT NULL CHECK(quantity >= 0),
-    unit TEXT DEFAULT 'kg',
+    unit_id INTEGER,
     county TEXT NOT NULL,
     year INTEGER NOT NULL,
-    FOREIGN KEY (drug_id) REFERENCES drugs(id)
+    FOREIGN KEY (drug_id) REFERENCES drugs(id),
+    FOREIGN KEY (unit_id) REFERENCES units(id)
 );
 
 --Tabel pt infractiuni (dosare penale, persoane cercetate)

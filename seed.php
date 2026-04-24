@@ -10,13 +10,19 @@ try {
         $stmt->execute([$name, 'Risc Ridicat']);
     }
     echo "Droguri inserate.\n";
+    $units = ['kg', 'g', 'comprimante', 'doze', 'ml'];
+    $stmt = $db->prepare("INSERT OR IGNORE INTO units (name) VALUES (?)");
+    foreach ($units as $u) {
+        $stmt->execute([$u]);
+    }
+    echo "Unitati de masura inserate.\n";
     $seizuresData = [
-        [1, 50.5, 'kg', 'Iasi', 2024],
-        [1, 120.0, 'kg', 'Bucuresti', 2024],
-        [2, 5.2, 'kg', 'Constanta', 2023],
-        [3, 2.0, 'kg', 'Cluj', 2024]
+        [1, 50.5, 1, 'Iasi', 2024],
+        [1, 120.0, 1, 'Bucuresti', 2024],
+        [2, 5.2, 1, 'Constanta', 2023],
+        [3, 2.0, 1, 'Cluj', 2024]
     ];
-    $stmt = $db->prepare("INSERT INTO seizures (drug_id, quantity, unit, county, year) VALUES (?, ?, ?, ?, ?)");
+    $stmt = $db->prepare("INSERT INTO seizures (drug_id, quantity, unit_id, county, year) VALUES (?, ?, ?, ?, ?)");
     foreach ($seizuresData as $row) {
         $stmt->execute($row);
     }
