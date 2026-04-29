@@ -1,47 +1,62 @@
+DROP TABLE IF EXISTS admins;
+DROP TABLE IF EXISTS purchases;
+DROP TABLE IF EXISTS prevention_campaigns;
+DROP TABLE IF EXISTS medical_emergencies;
+DROP TABLE IF EXISTS offences;
+DROP TABLE IF EXISTS seizures;
+DROP TABLE IF EXISTS units;
+DROP TABLE IF EXISTS genders;
+DROP TABLE IF EXISTS drugs;
+
 --Tabel pt tipurile de droguri
-CREATE TABLE IF NOT EXISTS drugs (
+CREATE TABLE drugs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,
     category TEXT
 );
 
 --Tabel nou pt unitati de masura
-CREATE TABLE IF NOT EXISTS units (
+CREATE TABLE units (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE genders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
 );
 
 --Tabel pt confiscari (+ tinem aici si "stocul" magazinului)
-CREATE TABLE IF NOT EXISTS seizures (
+CREATE TABLE seizures (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     drug_id INTEGER,
     quantity REAL NOT NULL CHECK(quantity >= 0),
     unit_id INTEGER,
-    county TEXT NOT NULL,
     year INTEGER NOT NULL,
     FOREIGN KEY (drug_id) REFERENCES drugs(id),
     FOREIGN KEY (unit_id) REFERENCES units(id)
 );
 
 --Tabel pt infractiuni (dosare penale, persoane cercetate)
-CREATE TABLE IF NOT EXISTS offences (
+CREATE TABLE offences (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     drug_id INTEGER,
     offence_count INTEGER NOT NULL, --nr de infractiuni
     arrested_persons INTEGER, --nr de persoane arestate
-    county TEXT NOT NULL,
     year INTEGER NOT NULL,
     FOREIGN KEY (drug_id) REFERENCES drugs(id)
 );
 
 --Tabel pt urgente medicale
-CREATE TABLE IF NOT EXISTS medical_emergencies (
+CREATE TABLE medical_emergencies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     drug_id INTEGER,
     case_count INTEGER NOT NULL,
-    county TEXT NOT NULL,
     year INTEGER NOT NULL,
-    FOREIGN KEY (drug_id) REFERENCES drugs(id)
+    category_age TEXT,
+    gender_id INTEGER,
+    FOREIGN KEY (drug_id) REFERENCES drugs(id),
+    FOREIGN KEY (gender_id) REFERENCES genders(id)
 );
 
 CREATE TABLE IF NOT EXISTS prevention_campaigns (
@@ -49,7 +64,6 @@ CREATE TABLE IF NOT EXISTS prevention_campaigns (
     name TEXT NOT NULL,
     target_audience TEXT, --ex: "elevi liceu"/"studenti"
     participants_count INTEGER,
-    county TEXT NOT NULL,
     year INTEGER NOT NULL
 );
 
