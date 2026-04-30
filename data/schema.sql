@@ -40,11 +40,14 @@ CREATE TABLE seizures (
 --Tabel pt infractiuni (dosare penale, persoane cercetate)
 CREATE TABLE offences (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
-    drug_id INTEGER,
-    offence_count INTEGER NOT NULL, --nr de infractiuni
-    arrested_persons INTEGER, --nr de persoane arestate
+    category TEXT NOT NULL,
+    count_value INTEGER NOT NULL,
     year INTEGER NOT NULL,
-    FOREIGN KEY (drug_id) REFERENCES drugs(id)
+    drug_id INTEGER NULL,
+    gender_id INTEGER NULL,
+    is_minor INTEGER NULL,
+    FOREIGN KEY (drug_id) REFERENCES drugs(id),
+    FOREIGN KEY (gender_id) REFERENCES genders(id)
 );
 
 --Tabel pt urgente medicale

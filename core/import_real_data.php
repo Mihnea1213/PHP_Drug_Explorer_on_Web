@@ -87,6 +87,46 @@ try {
         echo "Urgente 2021: Am importat $countU statistici!\n";
     }
 
+    // Adaugă asta în core/import_real_data.php pentru secțiunea OFFENCES
+
+    $offenceFiles = [
+        2021 => __DIR__ . '/../data_sources/infractionalitate.csv',
+        2022 => __DIR__ . '/../data_sources/infractionalitate-2022.csv'
+    ];
+
+    foreach ($offenceFiles as $year => $filePath) {
+    if (!file_exists($filePath)) {
+        echo "Atenție: Fisierul pentru $year nu exista.\n";
+        continue;
+    }
+
+    $handle = fopen($filePath, "r");
+    echo "Procesam criminalitate $year...\n";
+    
+    while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+        if (empty($data) || !isset($data[0])) continue;
+        $label = trim($data[0], " \t\n\r\0\x0B\"");
+        if (in_array($label, ['Persoane cercetate', 'Persoane trimise în judecată', 'Persoane condamnate'])) {
+            $db->prepare("INSERT INTO offences (category, count_value, year) VALUES (?, ?, ?)")
+               ->execute([$label, (int)$data[1], $year]);
+        }
+        if (strpos($label, 'Art.') !== false || strpos($label, 'Legea nr. 194') !== false) {
+            $db->prepare("INSERT INTO offences (category, count_value, year) VALUES (?, ?, ?)")
+               ->execute([$label, (int)$data[1], $year]);
+        }
+        if ($label === 'Bărbați' || $label === 'Femei') {
+            $genderId = ($label === 'Bărbați') ? 1 : 2;
+            $db->prepare("INSERT INTO offences (category, count_value, year, gender_id, is_minor) VALUES (?, ?, ?, ?, ?)")
+               ->execute(['Condamnati pe sex', (int)$data[1], $year, $genderId, 0]);
+            if (isset($data[2]) && $data[2] !== '') {
+                $db->prepare("INSERT INTO offences (category, count_value, year, gender_id, is_minor) VALUES (?, ?, ?, ?, ?)")
+                   ->execute(['Condamnati pe sex', (int)$data[2], $year, $genderId, 1]);
+            }
+        }
+    }
+    fclose($handle);
+}
+
     echo "\nBaza de date este acum populata cu date oficiale ANA.\n";
 } catch (Exception $e) {
     echo "EROARE: " . $e->getMessage();
