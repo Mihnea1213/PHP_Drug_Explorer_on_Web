@@ -188,6 +188,96 @@ foreach ($prevenireFiles as $year => $filePath) {
         fclose($handle);
         echo "Prevenire $year: Am importat $countP randuri curate.\n";
     }
+
+    // --- IMPORT TDI (CONSUM / TRATAMENT) ---
+    $fileTdi = __DIR__ . '/../data_sources/tdi-date-guvern-2021.csv';
+    if (!file_exists($fileTdi)) {
+        echo "⚠️ Atenție: Fisierul tdi-date-guvern-2021.csv nu a fost gasit.\n";
+    } else {
+        echo "Procesam datele de consum (TDI) pe 2021...\n";
+        $handle = fopen($fileTdi, "r");
+        
+        $currentSection = null;
+        $headers = [];
+        $countT = 0;
+
+        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+            if (empty($data) || !isset($data[0]) || trim($data[0]) === '') continue;
+            
+            // Curatam caracterele invizibile
+            $firstCol = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($data[0], " \t\n\r\0\x0B\""));
+            
+            // 1. Detectam cand incepe o sectiune noua
+            if (strpos($firstCol, 'funcție de drogul principal de consum și regimul') !== false) {
+                $currentSection = 'regimen';
+                $headers = fgetcsv($handle, 1000, ","); 
+                continue;
+            }
+            if (strpos($firstCol, 'funcție de drogul principal de consum și sex') !== false) {
+                $currentSection = 'sex';
+                $headers = fgetcsv($handle, 1000, ",");
+                continue;
+            }
+            if (strpos($firstCol, 'funcție de drogul principal de consum și categoria de vârstă') !== false) {
+                $currentSection = 'age';
+                $headers = fgetcsv($handle, 1000, ",");
+                continue;
+            }
+            
+            // Ignoram sectiunile secundare (status ocupational, etc.) pt a pastra eficienta
+            if (strpos($firstCol, 'Admiterile la tratament, în funcție de') !== false) {
+                $currentSection = 'other';
+                continue;
+            }
+
+            // 2. Procesam doar datele din sectiunile noastre cheie
+            if (in_array($currentSection, ['regimen', 'sex', 'age']) && !empty($firstCol)) {
+                
+                // Curatam numele drogului (Ex: "1.1 heroină" devine "heroină", "1. Opioide (Total)" devine "Opioide")
+                $drugName = preg_replace('/^\d+(\.\d+)?\.?\s*/', '', $firstCol);
+                $drugName = trim(str_ireplace(['(Total)', '(1)', '(fără prescripție)'], '', $drugName));
+                
+                if (empty($drugName) || stripos($drugName, 'Total general') !== false) continue;
+                
+                // Cautam/cream ID-ul drogului
+                $drugId = getDrugId($db, $drugName);
+                if (!$drugId) continue;
+
+                // Parcurgem coloanele in functie de antet
+                foreach ($headers as $index => $headerName) {
+                    $headerName = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($headerName));
+                    
+                    // Ignoram prima coloana si coloanele cu "Total" pentru a evita dublarea datelor
+                    if ($index == 0 || empty($headerName) || stripos($headerName, 'total') !== false) continue;
+                    
+                    // Extragem valoarea numerica
+                    $val = (int)preg_replace('/[^0-9]/', '', $data[$index] ?? '0');
+                    if ($val === 0) continue;
+                    
+                    // Setam valorile default pt filtrarea multicriteriala
+                    $age = 'Total';
+                    $gender = null; // NULL pt noi inseamna 'Toate genurile'
+                    $regimen = 'Total';
+
+                    if ($currentSection == 'regimen') {
+                        $regimen = $headerName;
+                    } elseif ($currentSection == 'sex') {
+                        $gender = ($headerName == 'Masculin') ? 1 : (($headerName == 'Feminin') ? 2 : 3);
+                    } elseif ($currentSection == 'age') {
+                        $age = $headerName;
+                    }
+
+                    // Inseram in baza de date
+                    $db->prepare("INSERT INTO treatment_admissions (drug_id, admission_count, year, category_age, gender_id, treatment_type) VALUES (?, ?, ?, ?, ?, ?)")
+                       ->execute([$drugId, $val, 2021, $age, $gender, $regimen]);
+                    $countT++;
+                }
+            }
+        }
+        fclose($handle);
+        echo "✅ Consum/Tratament 2021: Am importat $countT statistici TDI.\n";
+    }
+
     echo "\nBaza de date este acum populata cu date oficiale ANA.\n";
 } catch (Exception $e) {
     echo "EROARE: " . $e->getMessage();

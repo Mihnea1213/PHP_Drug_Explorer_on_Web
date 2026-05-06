@@ -7,6 +7,7 @@ DROP TABLE IF EXISTS seizures;
 DROP TABLE IF EXISTS units;
 DROP TABLE IF EXISTS genders;
 DROP TABLE IF EXISTS drugs;
+DROP TABLE IF EXISTS treatment_admissions;
 
 --Tabel pt tipurile de droguri
 CREATE TABLE drugs (
@@ -88,4 +89,17 @@ CREATE TABLE IF NOT EXISTS admins (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL
+);
+
+-- Tabel pt consum (TDI - Admitere la tratament)
+CREATE TABLE treatment_admissions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    drug_id INTEGER,
+    admission_count INTEGER NOT NULL,
+    year INTEGER NOT NULL,
+    category_age TEXT DEFAULT 'Total',
+    gender_id INTEGER NULL,
+    treatment_type TEXT DEFAULT 'Total', -- ex: 'regim ambulatoriu', 'regim internare'
+    FOREIGN KEY (drug_id) REFERENCES drugs(id),
+    FOREIGN KEY (gender_id) REFERENCES genders(id)
 );
