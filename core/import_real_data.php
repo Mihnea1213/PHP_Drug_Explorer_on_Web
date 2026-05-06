@@ -25,39 +25,58 @@ try {
     echo "Nomenclatoare pregatite.\n";
 
     //IMPORT CAPTURI
-    $fileCapturi = __DIR__ . '/../data_sources/capturi-droguri.csv';
-    if (!file_exists($fileCapturi)) {
-        echo "EROARE: Fisierul capturi-droguri.csv nu a fost gasit la $fileCapturi\n";
-    } else {
-        echo "Procesam Capturi...\n";
-        $handle = fopen($fileCapturi, "r");
+    $capturiFiles = [
+        2021 => __DIR__ . '/../data_sources/capturi-droguri.csv',
+        2022 => __DIR__ . '/../data_sources/capturi-droguri-2022.csv'
+    ];
+
+    foreach ($capturiFiles as $year => $filePath) {
+    if (!file_exists($filePath)) {
+        echo "Eroare: Fisierul de capturi pentru $year nu a fost gasit la $filePath\n";
+        continue;
+        } else {
+        echo "Procesam Capturi $year...\n";;
+        $handle = fopen($filePath, "r");
         $row = 0;
         $count = 0;
         while (($data = fgetcsv($handle, 1000, ",")) != FALSE) {
             $row++;
-            if ($row <= 3 || empty($data[0])) continue;
+            if ($row <= 3 || empty(trim($data[0] ?? ''))) continue;
             $drugName = trim($data[0]);
             $drugId = getDrugId($db, $drugName);
             if (!$drugId) continue;
             for ($col = 1; $col <= 4; $col++) {
-                if (isset($data[$col]) && is_numeric($data[$col]) && (float)$data[$col] > 0) {
+                if (isset($data[$col]) && is_numeric(trim($data[$col])) && (float)$data[$col] > 0) {
                     $stmt = $db->prepare("INSERT INTO seizures (drug_id, quantity, unit_id, year) VALUES (?, ?, ?, ?)");
-                    $stmt->execute([$drugId, (float)$data[$col], $col, 2021]);
+                    $stmt->execute([$drugId, (float)$data[$col], $col, $year]);
                     $count++;
                 }
             }
         }
         fclose($handle);
-        echo "Capturi 2021: Am importat $count valori reale!\n";
+        echo "Capturi $year: Am importat $count inregistrari!\n";
+    }
     }
 
     //IMPORT URGENTE
-    $fileUrgente = __DIR__ . '/../data_sources/urgente_medicale_2021.csv';
-    if (!file_exists($fileUrgente)) {
-        echo "EROARE: Fisierul urgente_medicale_2021.csv nu a fost gasit la $fileUrgente\n";
+    $urgenteFiles = [
+        2015 => __DIR__ . '/../data_sources/urgente-medicale-2016.csv',
+        2016 => __DIR__ . '/../data_sources/urgente-medicale-rn2017.csv',
+        2017 => __DIR__ . '/../data_sources/dategovrourgente-medicale-rn2018.csv',
+        2018 => __DIR__ . '/../data_sources/urgente-medicale-rn2019datagov.csv',
+        2019 => __DIR__ . '/../data_sources/urgente-medicale-rn2020-datagov.csv',
+        2020 => __DIR__ . '/../data_sources/urgente-medicale-rn2021-datagov.csv',    
+        2021 => __DIR__ . '/../data_sources/urgente_medicale_2021.csv',
+        2022 => __DIR__ . '/../data_sources/urgente_medicale_2022.csv'
+    ];
+
+    foreach ($urgenteFiles as $year => $filePath) {
+    if (!file_exists($filePath)) {
+        echo "Eroare: Fisierul urgente_medicale pentru $year nu a fost gasit.\n";
+        continue;
     } else {
-        echo "Procesam Urgente 2021...\n";
-        $handle = fopen($fileUrgente, "r");
+        echo "Procesam Urgente $year...\n";
+        $handle = fopen($filePath, "r");
         $countU = 0;
         $drugMap = [1 => 'Canabis', 2 => 'Stimulanți', 3 => 'Opiacee', 4 => 'NSP'];
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
@@ -69,7 +88,7 @@ try {
                     if (isset($data[$colIndex]) && is_numeric($data[$colIndex])) {
                         $drugId = getDrugId($db, $drugName);
                         $db->prepare("INSERT INTO medical_emergencies (drug_id, case_count, year, category_age, gender_id) VALUES (?, ?, ?, ?, ?)")
-                            ->execute([$drugId, (int)$data[$colIndex], 2021, 'Total', $genderId]);
+                            ->execute([$drugId, (int)$data[$colIndex], $year, 'Total', $genderId]);
                         $countU++;
                     }
                 }
@@ -79,14 +98,15 @@ try {
                     if (isset($data[$colIndex]) && is_numeric($data[$colIndex])) {
                         $drugId = getDrugId($db, $drugName);
                         $db->prepare("INSERT INTO medical_emergencies (drug_id, case_count, year, category_age, gender_id) VALUES (?, ?, ?, ?, ?)")
-                            ->execute([$drugId, (int)$data[$colIndex], 2021, $firstCol, 3]);
+                            ->execute([$drugId, (int)$data[$colIndex], $year, $firstCol, 3]);
                         $countU++;
                     }
                 }
             }
         }
         fclose($handle);
-        echo "Urgente 2021: Am importat $countU statistici!\n";
+        echo "Urgente $year: Am importat $countU statistici!\n";
+    }
     }
 
     $offenceFiles = [
@@ -189,25 +209,32 @@ foreach ($prevenireFiles as $year => $filePath) {
         echo "Prevenire $year: Am importat $countP randuri curate.\n";
     }
 
-    // --- IMPORT TDI (CONSUM / TRATAMENT) ---
-    $fileTdi = __DIR__ . '/../data_sources/tdi-date-guvern-2021.csv';
-    if (!file_exists($fileTdi)) {
-        echo "⚠️ Atenție: Fisierul tdi-date-guvern-2021.csv nu a fost gasit.\n";
+    //IMPORT TDI (CONSUM / TRATAMENT)
+    $tdiFiles = [
+        2014 => __DIR__ . '/../data_sources/admiterea-la-tratament.csv',
+        2015 => __DIR__ . '/../data_sources/admiterea-la-tratament-2016.csv',
+        2016 => __DIR__ . '/../data_sources/tdi-date-guvern-2016.csv',
+        2017 => __DIR__ . '/../data_sources/tdi-date-guvern-2017.csv',
+        2018 => __DIR__ . '/../data_sources/tdi-date-guvern-2018.csv',
+        2019 => __DIR__ . '/../data_sources/tdi-date-guvern-2019.csv',
+        2020 => __DIR__ . '/../data_sources/tdi-date-guvern-2020.csv',
+        2021 => __DIR__ . '/../data_sources/tdi-date-guvern-2021.csv',
+        2022 => __DIR__ . '/../data_sources/tdi-date-guvern-2022.csv'
+    ];
+
+    foreach ($tdiFiles as $year => $filePath) {
+    if (!file_exists($filePath)) {
+        echo "Atenție: Fisierul TDI pentru $year nu a fost gasit.\n";
+        continue;
     } else {
-        echo "Procesam datele de consum (TDI) pe 2021...\n";
-        $handle = fopen($fileTdi, "r");
-        
+        echo "Procesam datele de consum (TDI) pe $year...\n";
+        $handle = fopen($filePath, "r");
         $currentSection = null;
         $headers = [];
         $countT = 0;
-
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
             if (empty($data) || !isset($data[0]) || trim($data[0]) === '') continue;
-            
-            // Curatam caracterele invizibile
             $firstCol = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($data[0], " \t\n\r\0\x0B\""));
-            
-            // 1. Detectam cand incepe o sectiune noua
             if (strpos($firstCol, 'funcție de drogul principal de consum și regimul') !== false) {
                 $currentSection = 'regimen';
                 $headers = fgetcsv($handle, 1000, ","); 
@@ -223,42 +250,24 @@ foreach ($prevenireFiles as $year => $filePath) {
                 $headers = fgetcsv($handle, 1000, ",");
                 continue;
             }
-            
-            // Ignoram sectiunile secundare (status ocupational, etc.) pt a pastra eficienta
             if (strpos($firstCol, 'Admiterile la tratament, în funcție de') !== false) {
                 $currentSection = 'other';
                 continue;
             }
-
-            // 2. Procesam doar datele din sectiunile noastre cheie
             if (in_array($currentSection, ['regimen', 'sex', 'age']) && !empty($firstCol)) {
-                
-                // Curatam numele drogului (Ex: "1.1 heroină" devine "heroină", "1. Opioide (Total)" devine "Opioide")
                 $drugName = preg_replace('/^\d+(\.\d+)?\.?\s*/', '', $firstCol);
                 $drugName = trim(str_ireplace(['(Total)', '(1)', '(fără prescripție)'], '', $drugName));
-                
                 if (empty($drugName) || stripos($drugName, 'Total general') !== false) continue;
-                
-                // Cautam/cream ID-ul drogului
                 $drugId = getDrugId($db, $drugName);
                 if (!$drugId) continue;
-
-                // Parcurgem coloanele in functie de antet
                 foreach ($headers as $index => $headerName) {
                     $headerName = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($headerName));
-                    
-                    // Ignoram prima coloana si coloanele cu "Total" pentru a evita dublarea datelor
                     if ($index == 0 || empty($headerName) || stripos($headerName, 'total') !== false) continue;
-                    
-                    // Extragem valoarea numerica
                     $val = (int)preg_replace('/[^0-9]/', '', $data[$index] ?? '0');
                     if ($val === 0) continue;
-                    
-                    // Setam valorile default pt filtrarea multicriteriala
                     $age = 'Total';
-                    $gender = null; // NULL pt noi inseamna 'Toate genurile'
+                    $gender = null;
                     $regimen = 'Total';
-
                     if ($currentSection == 'regimen') {
                         $regimen = $headerName;
                     } elseif ($currentSection == 'sex') {
@@ -266,16 +275,15 @@ foreach ($prevenireFiles as $year => $filePath) {
                     } elseif ($currentSection == 'age') {
                         $age = $headerName;
                     }
-
-                    // Inseram in baza de date
                     $db->prepare("INSERT INTO treatment_admissions (drug_id, admission_count, year, category_age, gender_id, treatment_type) VALUES (?, ?, ?, ?, ?, ?)")
-                       ->execute([$drugId, $val, 2021, $age, $gender, $regimen]);
+                       ->execute([$drugId, $val, $year, $age, $gender, $regimen]);
                     $countT++;
                 }
             }
         }
         fclose($handle);
-        echo "✅ Consum/Tratament 2021: Am importat $countT statistici TDI.\n";
+        echo "Consum/Tratament $year: Am importat $countT statistici TDI.\n";
+    }
     }
 
     echo "\nBaza de date este acum populata cu date oficiale ANA.\n";
