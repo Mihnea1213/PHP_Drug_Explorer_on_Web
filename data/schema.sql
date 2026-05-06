@@ -65,8 +65,10 @@ CREATE TABLE medical_emergencies (
 CREATE TABLE IF NOT EXISTS prevention_campaigns (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL,
-    target_audience TEXT, --ex: "elevi liceu"/"studenti"
-    participants_count INTEGER,
+    type TEXT, -- 'Proiect National', 'Campanie', 'Activitate'
+    target_audience TEXT, 
+    activity_count INTEGER NULL,
+    participants_count INTEGER DEFAULT 0,
     year INTEGER NOT NULL
 );
 
