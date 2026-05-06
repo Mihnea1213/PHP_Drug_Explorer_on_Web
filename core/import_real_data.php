@@ -31,31 +31,31 @@ try {
     ];
 
     foreach ($capturiFiles as $year => $filePath) {
-    if (!file_exists($filePath)) {
-        echo "Eroare: Fisierul de capturi pentru $year nu a fost gasit la $filePath\n";
-        continue;
+        if (!file_exists($filePath)) {
+            echo "Eroare: Fisierul de capturi pentru $year nu a fost gasit la $filePath\n";
+            continue;
         } else {
-        echo "Procesam Capturi $year...\n";;
-        $handle = fopen($filePath, "r");
-        $row = 0;
-        $count = 0;
-        while (($data = fgetcsv($handle, 1000, ",")) != FALSE) {
-            $row++;
-            if ($row <= 3 || empty(trim($data[0] ?? ''))) continue;
-            $drugName = trim($data[0]);
-            $drugId = getDrugId($db, $drugName);
-            if (!$drugId) continue;
-            for ($col = 1; $col <= 4; $col++) {
-                if (isset($data[$col]) && is_numeric(trim($data[$col])) && (float)$data[$col] > 0) {
-                    $stmt = $db->prepare("INSERT INTO seizures (drug_id, quantity, unit_id, year) VALUES (?, ?, ?, ?)");
-                    $stmt->execute([$drugId, (float)$data[$col], $col, $year]);
-                    $count++;
+            echo "Procesam Capturi $year...\n";;
+            $handle = fopen($filePath, "r");
+            $row = 0;
+            $count = 0;
+            while (($data = fgetcsv($handle, 1000, ",")) != FALSE) {
+                $row++;
+                if ($row <= 3 || empty(trim($data[0] ?? ''))) continue;
+                $drugName = trim($data[0]);
+                $drugId = getDrugId($db, $drugName);
+                if (!$drugId) continue;
+                for ($col = 1; $col <= 4; $col++) {
+                    if (isset($data[$col]) && is_numeric(trim($data[$col])) && (float)$data[$col] > 0) {
+                        $stmt = $db->prepare("INSERT INTO seizures (drug_id, quantity, unit_id, year) VALUES (?, ?, ?, ?)");
+                        $stmt->execute([$drugId, (float)$data[$col], $col, $year]);
+                        $count++;
+                    }
                 }
             }
+            fclose($handle);
+            echo "Capturi $year: Am importat $count inregistrari!\n";
         }
-        fclose($handle);
-        echo "Capturi $year: Am importat $count inregistrari!\n";
-    }
     }
 
     //IMPORT URGENTE
@@ -65,48 +65,48 @@ try {
         2017 => __DIR__ . '/../data_sources/dategovrourgente-medicale-rn2018.csv',
         2018 => __DIR__ . '/../data_sources/urgente-medicale-rn2019datagov.csv',
         2019 => __DIR__ . '/../data_sources/urgente-medicale-rn2020-datagov.csv',
-        2020 => __DIR__ . '/../data_sources/urgente-medicale-rn2021-datagov.csv',    
+        2020 => __DIR__ . '/../data_sources/urgente-medicale-rn2021-datagov.csv',
         2021 => __DIR__ . '/../data_sources/urgente_medicale_2021.csv',
         2022 => __DIR__ . '/../data_sources/urgente_medicale_2022.csv'
     ];
 
     foreach ($urgenteFiles as $year => $filePath) {
-    if (!file_exists($filePath)) {
-        echo "Eroare: Fisierul urgente_medicale pentru $year nu a fost gasit.\n";
-        continue;
-    } else {
-        echo "Procesam Urgente $year...\n";
-        $handle = fopen($filePath, "r");
-        $countU = 0;
-        $drugMap = [1 => 'Canabis', 2 => 'Stimulanți', 3 => 'Opiacee', 4 => 'NSP'];
-        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
-            if (empty($data) || !isset($data[0])) continue;
-            $firstCol = trim($data[0], " \t\n\r\0\x0B\"");
-            if ($firstCol === 'Masculin' || $firstCol === 'Feminin') {
-                $genderId = ($firstCol === 'Masculin') ? 1 : 2;
-                foreach ($drugMap as $colIndex => $drugName) {
-                    if (isset($data[$colIndex]) && is_numeric($data[$colIndex])) {
-                        $drugId = getDrugId($db, $drugName);
-                        $db->prepare("INSERT INTO medical_emergencies (drug_id, case_count, year, category_age, gender_id) VALUES (?, ?, ?, ?, ?)")
-                            ->execute([$drugId, (int)$data[$colIndex], $year, 'Total', $genderId]);
-                        $countU++;
+        if (!file_exists($filePath)) {
+            echo "Eroare: Fisierul urgente_medicale pentru $year nu a fost gasit.\n";
+            continue;
+        } else {
+            echo "Procesam Urgente $year...\n";
+            $handle = fopen($filePath, "r");
+            $countU = 0;
+            $drugMap = [1 => 'Canabis', 2 => 'Stimulanți', 3 => 'Opiacee', 4 => 'NSP'];
+            while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+                if (empty($data) || !isset($data[0])) continue;
+                $firstCol = trim($data[0], " \t\n\r\0\x0B\"");
+                if ($firstCol === 'Masculin' || $firstCol === 'Feminin') {
+                    $genderId = ($firstCol === 'Masculin') ? 1 : 2;
+                    foreach ($drugMap as $colIndex => $drugName) {
+                        if (isset($data[$colIndex]) && is_numeric($data[$colIndex])) {
+                            $drugId = getDrugId($db, $drugName);
+                            $db->prepare("INSERT INTO medical_emergencies (drug_id, case_count, year, category_age, gender_id) VALUES (?, ?, ?, ?, ?)")
+                                ->execute([$drugId, (int)$data[$colIndex], $year, 'Total', $genderId]);
+                            $countU++;
+                        }
+                    }
+                }
+                if (in_array($firstCol, ['<25', '25-34', '>35'])) {
+                    foreach ($drugMap as $colIndex => $drugName) {
+                        if (isset($data[$colIndex]) && is_numeric($data[$colIndex])) {
+                            $drugId = getDrugId($db, $drugName);
+                            $db->prepare("INSERT INTO medical_emergencies (drug_id, case_count, year, category_age, gender_id) VALUES (?, ?, ?, ?, ?)")
+                                ->execute([$drugId, (int)$data[$colIndex], $year, $firstCol, 3]);
+                            $countU++;
+                        }
                     }
                 }
             }
-            if (in_array($firstCol, ['<25', '25-34', '>35'])) {
-                foreach ($drugMap as $colIndex => $drugName) {
-                    if (isset($data[$colIndex]) && is_numeric($data[$colIndex])) {
-                        $drugId = getDrugId($db, $drugName);
-                        $db->prepare("INSERT INTO medical_emergencies (drug_id, case_count, year, category_age, gender_id) VALUES (?, ?, ?, ?, ?)")
-                            ->execute([$drugId, (int)$data[$colIndex], $year, $firstCol, 3]);
-                        $countU++;
-                    }
-                }
-            }
+            fclose($handle);
+            echo "Urgente $year: Am importat $countU statistici!\n";
         }
-        fclose($handle);
-        echo "Urgente $year: Am importat $countU statistici!\n";
-    }
     }
 
     $offenceFiles = [
@@ -147,24 +147,33 @@ try {
         fclose($handle);
     }
 
-$prevenireFiles = [
-    2021 => __DIR__ . '/../data_sources/prevenire.csv',
-    2022 => __DIR__ . '/../data_sources/proiecte-si-campanii-2022.csv'
-];
+    $prevenireFiles = [
+        2021 => __DIR__ . '/../data_sources/prevenire.csv',
+        2022 => __DIR__ . '/../data_sources/proiecte-si-campanii-2022.csv'
+    ];
 
-foreach ($prevenireFiles as $year => $filePath) {
+    foreach ($prevenireFiles as $year => $filePath) {
         if (!file_exists($filePath)) continue;
         echo "Procesam prevenire $year...\n";
         $handle = fopen($filePath, "r");
-        $currentType = 'Proiect National'; 
+        $currentType = 'Proiect National';
         $countP = 0;
         while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
             if (empty($data) || !isset($data[0]) || trim($data[0]) === '') continue;
             $label = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($data[0], " \t\n\r\0\x0B\""));
             $labelUpper = mb_strtoupper($label, 'UTF-8');
-            if (strpos($labelUpper, 'CAMPANII NAȚIONALE') === 0 || strpos($labelUpper, 'CAMPANII NATIONALE') === 0) { $currentType = 'Campanie'; continue; }
-            if (strpos($labelUpper, 'ACTIVITĂȚI DE PREVENIRE') === 0 || strpos($labelUpper, 'ACTIVITATI DE PREVENIRE') === 0) { $currentType = 'Activitate'; continue; }
-            if (strpos($labelUpper, 'PROIECTE NAȚIONALE') === 0 || strpos($labelUpper, 'PROIECTE NATIONALE') === 0) { $currentType = 'Proiect National'; continue; }
+            if (strpos($labelUpper, 'CAMPANII NAȚIONALE') === 0 || strpos($labelUpper, 'CAMPANII NATIONALE') === 0) {
+                $currentType = 'Campanie';
+                continue;
+            }
+            if (strpos($labelUpper, 'ACTIVITĂȚI DE PREVENIRE') === 0 || strpos($labelUpper, 'ACTIVITATI DE PREVENIRE') === 0) {
+                $currentType = 'Activitate';
+                continue;
+            }
+            if (strpos($labelUpper, 'PROIECTE NAȚIONALE') === 0 || strpos($labelUpper, 'PROIECTE NATIONALE') === 0) {
+                $currentType = 'Proiect National';
+                continue;
+            }
             if (strpos($labelUpper, 'BENEFICIARI') !== false || strpos($labelUpper, 'CADRE DIDACTICE') !== false) continue;
             $cleanName = $label;
             $targetAudience = 'General';
@@ -184,8 +193,8 @@ foreach ($prevenireFiles as $year => $filePath) {
                 $participants = (int)preg_replace('/[^0-9]/', '', $data[1] ?? '0');
             } else {
                 if (preg_match('/\((Nivel.*?|adresat.*?)\)/i', $label, $match)) {
-                    $targetAudience = ucfirst(trim($match[1])); 
-                    $cleanName = trim(str_replace($match[0], '', $label)); 
+                    $targetAudience = ucfirst(trim($match[1]));
+                    $cleanName = trim(str_replace($match[0], '', $label));
                 } else {
                     $targetAudience = 'General / Nedefinit';
                 }
@@ -223,67 +232,67 @@ foreach ($prevenireFiles as $year => $filePath) {
     ];
 
     foreach ($tdiFiles as $year => $filePath) {
-    if (!file_exists($filePath)) {
-        echo "Atenție: Fisierul TDI pentru $year nu a fost gasit.\n";
-        continue;
-    } else {
-        echo "Procesam datele de consum (TDI) pe $year...\n";
-        $handle = fopen($filePath, "r");
-        $currentSection = null;
-        $headers = [];
-        $countT = 0;
-        while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
-            if (empty($data) || !isset($data[0]) || trim($data[0]) === '') continue;
-            $firstCol = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($data[0], " \t\n\r\0\x0B\""));
-            if (strpos($firstCol, 'funcție de drogul principal de consum și regimul') !== false) {
-                $currentSection = 'regimen';
-                $headers = fgetcsv($handle, 1000, ","); 
-                continue;
-            }
-            if (strpos($firstCol, 'funcție de drogul principal de consum și sex') !== false) {
-                $currentSection = 'sex';
-                $headers = fgetcsv($handle, 1000, ",");
-                continue;
-            }
-            if (strpos($firstCol, 'funcție de drogul principal de consum și categoria de vârstă') !== false) {
-                $currentSection = 'age';
-                $headers = fgetcsv($handle, 1000, ",");
-                continue;
-            }
-            if (strpos($firstCol, 'Admiterile la tratament, în funcție de') !== false) {
-                $currentSection = 'other';
-                continue;
-            }
-            if (in_array($currentSection, ['regimen', 'sex', 'age']) && !empty($firstCol)) {
-                $drugName = preg_replace('/^\d+(\.\d+)?\.?\s*/', '', $firstCol);
-                $drugName = trim(str_ireplace(['(Total)', '(1)', '(fără prescripție)'], '', $drugName));
-                if (empty($drugName) || stripos($drugName, 'Total general') !== false) continue;
-                $drugId = getDrugId($db, $drugName);
-                if (!$drugId) continue;
-                foreach ($headers as $index => $headerName) {
-                    $headerName = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($headerName));
-                    if ($index == 0 || empty($headerName) || stripos($headerName, 'total') !== false) continue;
-                    $val = (int)preg_replace('/[^0-9]/', '', $data[$index] ?? '0');
-                    if ($val === 0) continue;
-                    $age = 'Total';
-                    $gender = null;
-                    $regimen = 'Total';
-                    if ($currentSection == 'regimen') {
-                        $regimen = $headerName;
-                    } elseif ($currentSection == 'sex') {
-                        $gender = ($headerName == 'Masculin') ? 1 : (($headerName == 'Feminin') ? 2 : 3);
-                    } elseif ($currentSection == 'age') {
-                        $age = $headerName;
+        if (!file_exists($filePath)) {
+            echo "Atenție: Fisierul TDI pentru $year nu a fost gasit.\n";
+            continue;
+        } else {
+            echo "Procesam datele de consum (TDI) pe $year...\n";
+            $handle = fopen($filePath, "r");
+            $currentSection = null;
+            $headers = [];
+            $countT = 0;
+            while (($data = fgetcsv($handle, 1000, ",")) !== FALSE) {
+                if (empty($data) || !isset($data[0]) || trim($data[0]) === '') continue;
+                $firstCol = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($data[0], " \t\n\r\0\x0B\""));
+                if (strpos($firstCol, 'funcție de drogul principal de consum și regimul') !== false) {
+                    $currentSection = 'regimen';
+                    $headers = fgetcsv($handle, 1000, ",");
+                    continue;
+                }
+                if (strpos($firstCol, 'funcție de drogul principal de consum și sex') !== false) {
+                    $currentSection = 'sex';
+                    $headers = fgetcsv($handle, 1000, ",");
+                    continue;
+                }
+                if (strpos($firstCol, 'funcție de drogul principal de consum și categoria de vârstă') !== false) {
+                    $currentSection = 'age';
+                    $headers = fgetcsv($handle, 1000, ",");
+                    continue;
+                }
+                if (strpos($firstCol, 'Admiterile la tratament, în funcție de') !== false) {
+                    $currentSection = 'other';
+                    continue;
+                }
+                if (in_array($currentSection, ['regimen', 'sex', 'age']) && !empty($firstCol)) {
+                    $drugName = preg_replace('/^\d+(\.\d+)?\.?\s*/', '', $firstCol);
+                    $drugName = trim(str_ireplace(['(Total)', '(1)', '(fără prescripție)'], '', $drugName));
+                    if (empty($drugName) || stripos($drugName, 'Total general') !== false) continue;
+                    $drugId = getDrugId($db, $drugName);
+                    if (!$drugId) continue;
+                    foreach ($headers as $index => $headerName) {
+                        $headerName = preg_replace('/^[\xef\xbb\xbf]+/', '', trim($headerName));
+                        if ($index == 0 || empty($headerName) || stripos($headerName, 'total') !== false) continue;
+                        $val = (int)preg_replace('/[^0-9]/', '', $data[$index] ?? '0');
+                        if ($val === 0) continue;
+                        $age = 'Total';
+                        $gender = null;
+                        $regimen = 'Total';
+                        if ($currentSection == 'regimen') {
+                            $regimen = $headerName;
+                        } elseif ($currentSection == 'sex') {
+                            $gender = ($headerName == 'Masculin') ? 1 : (($headerName == 'Feminin') ? 2 : 3);
+                        } elseif ($currentSection == 'age') {
+                            $age = $headerName;
+                        }
+                        $db->prepare("INSERT INTO treatment_admissions (drug_id, admission_count, year, category_age, gender_id, treatment_type) VALUES (?, ?, ?, ?, ?, ?)")
+                            ->execute([$drugId, $val, $year, $age, $gender, $regimen]);
+                        $countT++;
                     }
-                    $db->prepare("INSERT INTO treatment_admissions (drug_id, admission_count, year, category_age, gender_id, treatment_type) VALUES (?, ?, ?, ?, ?, ?)")
-                       ->execute([$drugId, $val, $year, $age, $gender, $regimen]);
-                    $countT++;
                 }
             }
+            fclose($handle);
+            echo "Consum/Tratament $year: Am importat $countT statistici TDI.\n";
         }
-        fclose($handle);
-        echo "Consum/Tratament $year: Am importat $countT statistici TDI.\n";
-    }
     }
 
     echo "\nBaza de date este acum populata cu date oficiale ANA.\n";

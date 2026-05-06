@@ -4,36 +4,85 @@ require_once '../config/Database.php';
 
 try {
     $db = Database::getInstance();
-    //Preiau filtrele din URL
+
     $drug_id = $_GET['drug_id'] ?? null;
-    $year = $_GET['year'] ?? null;
-    $county = $_GET['county'] ?? null;
-    //Construiesc interogarea de baza
-    $sql = "SELECT s.id, d.name as drug_name, s.quantity, u.name as unit_name, s.county, s.year FROM seizures s JOIN drugs d ON s.drug_id = d.id JOIN units u ON s.unit_id = u.id WHERE 1=1"; //Ca sa adaug AND usor
-    $params = [];
-    //Filtre dinmice
-    if ($drug_id)
-    {
-        $sql .= " AND s.drug_id = ?";
+    $start_year = $_GET['start_year'] ?? 2015;
+    $end_year = $_GET['end_year'] ?? 2022;
+    $response_data = [
+        "filters_applied" => [
+            "drug_id" => $drug_id,
+            "start_year" => $start_year,
+            "end_year" => $end_year
+        ],
+        "consumption_tdi" => [],
+        "medical_emergencies" => [],
+        "seizures" => [],
+        "offences" => [],
+        "prevention_campaigns" => []
+    ];
+
+    $where_clause = " WHERE year BETWEEN ? AND ?";
+    $params = [$start_year, $end_year];
+
+    if ($drug_id) {
+        $where_clause .= " AND drug_id = ?";
         $params[] = $drug_id;
     }
-    if ($year) {
-        $sql .= " AND s.year = ?";
-        $params[] = $year;
-    }
-    if ($county) {
-        $sql .= " AND s.county = ?";
-        $params[] = $county;
-    }
 
-    $stmt = $db->prepare($sql);
+    //Extrag datele de Consum (TDI)
+    $sql_tdi = "SELECT year, category_age, treatment_type, SUM(admission_count) as total_admissions 
+                FROM treatment_admissions " 
+                . $where_clause . 
+                " GROUP BY year, category_age, treatment_type 
+                  ORDER BY year ASC";
+    $stmt = $db->prepare($sql_tdi);
     $stmt->execute($params);
-    $results = $stmt->fetchAll();
+    $response_data['consumption_tdi'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    //Extrag Urgentele Medicale
+    $sql_urgencies = "SELECT year, category_age, SUM(case_count) as total_cases 
+                      FROM medical_emergencies " 
+                      . $where_clause . 
+                      " GROUP BY year, category_age 
+                        ORDER BY year ASC";
+    $stmt = $db->prepare($sql_urgencies);
+    $stmt->execute($params);
+    $response_data['medical_emergencies'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    //Extrag Confiscarile
+    $sql_seizures = "SELECT s.year, u.name as unit, SUM(s.quantity) as total_quantity 
+                     FROM seizures s
+                     JOIN units u ON s.unit_id = u.id " 
+                     . $where_clause . 
+                     " GROUP BY s.year, u.name 
+                       ORDER BY s.year ASC";
+    $stmt = $db->prepare($sql_seizures);
+    $stmt->execute($params);
+    $response_data['seizures'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    //Extrag Infractiunile
+    $sql_offences = "SELECT year, category, SUM(count_value) as total_count 
+                     FROM offences 
+                     WHERE year BETWEEN ? AND ? 
+                     GROUP BY year, category 
+                     ORDER BY year ASC";
+    $stmt = $db->prepare($sql_offences);
+    $stmt->execute([$start_year, $end_year]);
+    $response_data['offences'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    //Extrag Campaniile de Prevenire
+    $sql_prevention = "SELECT year, type, SUM(participants_count) as total_participants, SUM(activity_count) as total_activities 
+                       FROM prevention_campaigns 
+                       WHERE year BETWEEN ? AND ? 
+                       GROUP BY year, type 
+                       ORDER BY year ASC";
+    $stmt = $db->prepare($sql_prevention);
+    $stmt->execute([$start_year, $end_year]);
+    $response_data['prevention_campaigns'] = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     echo json_encode([
         "status" => "success",
-        "count" => count($results),
-        "data" => $results
+        "data" => $response_data
     ]);
 
 } catch (Exception $e) {
@@ -43,3 +92,4 @@ try {
         "message" => $e->getMessage()
     ]);
 }
+?>
