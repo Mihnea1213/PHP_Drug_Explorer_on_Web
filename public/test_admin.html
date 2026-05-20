@@ -10,9 +10,11 @@
         button { background: #28a745; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
         button:hover { background: #218838; }
         pre { background: #000; padding: 15px; color: #0f0; border-radius: 4px; overflow-x: auto; border: 1px solid #444; }
-        #uploadSection { display: none; border-top: 2px dashed #555; padding-top: 15px; margin-top: 15px; }
+        .hidden { display: none; }
         .error { color: #ff4d4d; font-weight: bold; }
         .success { color: #00e676; font-weight: bold; }
+        .btn-danger { background: #dc3545; }
+        .btn-warning { background: #ffc107; color: black; }
     </style>
 </head>
 <body>
@@ -23,8 +25,11 @@
         <input type="password" id="password" placeholder="Parola (scrie: parola123)">
         <button onclick="login()">Login</button>
         <p id="loginMessage"></p>
+    </div>
 
-        <div id="uploadSection">
+    <div id="adminPanel" class="hidden">
+        
+        <div class="box">
             <h2>2. Importă Date (CSV)</h2>
             <select id="dataType">
                 <option value="tdi">Admitere la Tratament (TDI)</option>
@@ -37,12 +42,35 @@
             <input type="file" id="csvFile" accept=".csv">
             <button onclick="uploadCSV()" style="background: #007bff;">Încarcă Fișierul CSV</button>
         </div>
+
+        <div class="box" style="border-color: #dc3545;">
+            <h2 style="color: #ff4d4d;">3. Gestiune și Ștergere</h2>
+            
+            <p style="margin-bottom: 0;">Șterge un an specific:</p>
+            <select id="delDataType">
+                <option value="tdi">Admitere la Tratament (TDI)</option>
+                <option value="urgente">Urgențe Medicale</option>
+                <option value="capturi">Confiscări / Capturi</option>
+                <option value="infractiuni">Infracționalitate</option>
+                <option value="prevenire">Campanii Prevenire</option>
+            </select>
+            <input type="number" id="delYear" placeholder="Anul pe care vrei să-l ștergi">
+            <button onclick="deleteYear()" class="btn-warning">Șterge Datele pe An</button>
+            
+            <hr style="border-color: #555; margin: 20px 0;">
+            
+            <p style="margin-bottom: 0;">Distrugere totală (Atenție!):</p>
+            <button onclick="nukeDB()" class="btn-danger">NUKE (Șterge TOATE statisticile)</button>
+        </div>
+        
     </div>
 
     <h3>Răspuns Server (Monitor de Test):</h3>
     <pre id="output">Aștept comenzi...</pre>
 
     <script>
+        function out(data) { document.getElementById('output').innerText = JSON.stringify(data, null, 2); }
+
         function login() {
             const u = document.getElementById('username').value;
             const p = document.getElementById('password').value;
@@ -51,21 +79,15 @@
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ username: u, password: p })
-            })
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById('output').innerText = JSON.stringify(data, null, 2);
-
+            }).then(r => r.json()).then(data => {
+                out(data);
                 if(data.status == 'success') {
-                    document.getElementById('loginMessage').innerHTML = "<span class='success'>Ești logat! Formularul a fost deblocat.</span>";
-                    document.getElementById('uploadSection').style.display = 'block';
+                    document.getElementById('loginMessage').innerHTML = "<span class='success'>Ești logat!</span>";
+                    document.getElementById('adminPanel').classList.remove('hidden');
                 } else {
                     document.getElementById('loginMessage').innerHTML = "<span class='error'>" + data.message + "</span>";
                 }
-            })
-            .catch(err => {
-                document.getElementById('output').innerText = "Eroare rețea: " + err;
-            });
+            }).catch(err => out("Eroare: " + err));
         }
 
         function uploadCSV() {
@@ -73,29 +95,38 @@
             const year = document.getElementById('year').value;
             const dataType = document.getElementById('dataType').value;
 
-            if (fileInput.files.length == 0 || !year) {
-                alert("Te rog alege un fișier și completează anul!"); 
-                return;
-            }
+            if (fileInput.files.length == 0 || !year) { alert("Alege un fișier și un an!"); return; }
 
             let formData = new FormData();
             formData.append('csv_file', fileInput.files[0]);
             formData.append('year', year);
             formData.append('data_type', dataType);
 
-            document.getElementById('output').innerText = "Se procesează fișierul... Te rog așteaptă.";
+            document.getElementById('output').innerText = "Se procesează...";
 
-            fetch('../api/admin/import_csv.php', {
+            fetch('../api/admin/import_csv.php', { method: 'POST', body: formData })
+                .then(r => r.json()).then(out).catch(err => out("Eroare: " + err));
+        }
+
+        function deleteYear() {
+            const year = document.getElementById('delYear').value;
+            const dataType = document.getElementById('delDataType').value;
+            
+            if (!year) { alert("Scrie anul!"); return; }
+            if (!confirm(`Ești sigur că vrei să ștergi datele (${dataType}) din ${year}?`)) return;
+
+            fetch('index.php?action=delete_year', {
                 method: 'POST',
-                body: formData
-            })
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById('output').innerText = JSON.stringify(data, null, 2);
-            })
-            .catch(err => {
-                document.getElementById('output').innerText = "Eroare la upload: " + err;
-            });
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ year: year, data_type: dataType })
+            }).then(r => r.json()).then(out);
+        }
+
+        function nukeDB() {
+            if (!confirm("ATENȚIE\nVei șterge TOATE datele din toate tabelele statistice! Continuăm?")) return;
+
+            fetch('index.php?action=nuke_db', { method: 'POST' })
+                .then(r => r.json()).then(out);
         }
     </script>
 </body>

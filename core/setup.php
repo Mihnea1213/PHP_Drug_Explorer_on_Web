@@ -21,6 +21,10 @@ try {
     $db->exec("INSERT OR IGNORE INTO drugs (name, category) VALUES ('Canabis', 'Risc'), ('Cocaină', 'Risc Mare'), ('Heroină', 'Risc Mare'), ('MDMA', 'Risc Mare'), ('NSP', 'Risc')");
 
     echo "Nomenclatoarele (Genuri, Unitati, Droguri) au fost injectate!\n";
+
+    chmod(__DIR__ . '/../data', 0777);
+    chmod(__DIR__ . '/../data/dew_database.db', 0777);
+    
     echo "\n=> Baza de date 'dew_database.db' este gata!\n";
 } catch (Exception $e) {
     echo "Eroare la instalare: " . $e->getMessage();
