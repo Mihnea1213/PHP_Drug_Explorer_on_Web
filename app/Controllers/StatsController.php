@@ -28,7 +28,7 @@
                 "status" => "success",
                 "data" => [
                     //Cerere de la Repository
-                    $tdiData = $this->statsRepo->getTdiStats($start_year, $end_year, $drug_id),
+                    $tdiData => $this->statsRepo->getTdiStats($start_year, $end_year, $drug_id),
                     "medical_emergencies" => $this->statsRepo->getEmergencyStats($start_year, $end_year, $drug_id)
                 ]
             ]);

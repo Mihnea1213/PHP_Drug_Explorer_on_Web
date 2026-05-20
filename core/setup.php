@@ -9,7 +9,19 @@ try {
     }
     $sql = file_get_contents($sqlPath);
     $db->exec($sql);
-    echo "Succes! Tabelele au fost create si baza de date 'dew_database.db' este gata in folderul /data.";
+    echo "Succes! Tabelele au fost create.";
+
+    //Populez Genurile
+    $db->exec("INSERT OR IGNORE INTO genders (id, name) VALUES (0, 'Necunoscut/Altele'), (1, 'Masculin'), (2, 'Feminin')");
+
+    //Populez unitatile de masura
+    $db->exec("INSERT OR IGNORE INTO units (name) VALUES ('Grame'), ('Comprimate'), ('Doze/Buc'), ('Mililitri'), ('Kilograme')");
+
+    //Populez catev adroguri standera
+    $db->exec("INSERT OR IGNORE INTO drugs (name, category) VALUES ('Canabis', 'Risc'), ('Cocaină', 'Risc Mare'), ('Heroină', 'Risc Mare'), ('MDMA', 'Risc Mare'), ('NSP', 'Risc')");
+
+    echo "Nomenclatoarele (Genuri, Unitati, Droguri) au fost injectate!\n";
+    echo "\n=> Baza de date 'dew_database.db' este gata!\n";
 } catch (Exception $e) {
     echo "Eroare la instalare: " . $e->getMessage();
 }

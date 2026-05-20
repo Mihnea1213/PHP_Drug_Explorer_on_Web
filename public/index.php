@@ -35,6 +35,24 @@ switch ($action) {
         $controller->nukeAllData();
         break;
 
+    case 'register_client':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->registerClient();
+        break;
+
+    case 'reset_password':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->resetPassword();
+        break;
+
+    case 'login_client':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->loginClient();
+        break;
+
     default:
         http_response_code(404);
         echo json_encode(["status" => "error", "message" => "Endpoint invalid. Alege o actiune (?action=...)"]);

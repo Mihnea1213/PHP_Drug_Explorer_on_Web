@@ -9,6 +9,7 @@ DROP TABLE IF EXISTS genders;
 DROP TABLE IF EXISTS drugs;
 DROP TABLE IF EXISTS treatment_admissions;
 DROP TABLE IF EXISTS clients;
+DROP TABLE IF EXISTS security_questions;
 
 --Tabel pt tipurile de droguri
 CREATE TABLE drugs (
@@ -114,3 +115,16 @@ CREATE TABLE IF NOT EXISTS clients (
     security_answer_hash TEXT NOT NULL,
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
+
+--Tabel nomenclator pentru intrebari de securitate
+CREATE TABLE IF NOT EXISTS security_questions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    question_text TEXT NOT NULL UNIQUE
+);
+
+--Populez automat tabelul
+INSERT OR IGNORE INTO security_questions (id, question_text) VALUES 
+(1, 'Cum se cheamă animalul tău de companie?'),
+(2, 'Care este numele mamei tale înainte de căsătorie?'),
+(3, 'Care este orașul în care te-ai născut?'),
+(4, 'Care este cartea ta preferată?');
