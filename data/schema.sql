@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS units;
 DROP TABLE IF EXISTS genders;
 DROP TABLE IF EXISTS drugs;
 DROP TABLE IF EXISTS treatment_admissions;
+DROP TABLE IF EXISTS clients;
 
 --Tabel pt tipurile de droguri
 CREATE TABLE drugs (
@@ -102,4 +103,14 @@ CREATE TABLE treatment_admissions (
     treatment_type TEXT DEFAULT 'Total', -- ex: 'regim ambulatoriu', 'regim internare'
     FOREIGN KEY (drug_id) REFERENCES drugs(id),
     FOREIGN KEY (gender_id) REFERENCES genders(id)
+);
+
+-- Tabel pentru utilizatorii normali
+CREATE TABLE IF NOT EXISTS clients (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    security_question_id INTEGER NOT NULL,
+    security_answer_hash TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

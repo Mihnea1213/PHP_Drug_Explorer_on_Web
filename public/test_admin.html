@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Testare Panou Admin</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1e1e1e; color: #fff; padding: 20px; }
+        .box { background: #333; padding: 20px; border-radius: 8px; margin-bottom: 20px; max-width: 500px; border: 1px solid #555; }
+        input, select, button { display: block; width: 100%; margin: 10px 0; padding: 10px; box-sizing: border-box; border-radius: 4px; border: none; }
+        button { background: #28a745; color: white; font-weight: bold; cursor: pointer; transition: 0.3s; }
+        button:hover { background: #218838; }
+        pre { background: #000; padding: 15px; color: #0f0; border-radius: 4px; overflow-x: auto; border: 1px solid #444; }
+        #uploadSection { display: none; border-top: 2px dashed #555; padding-top: 15px; margin-top: 15px; }
+        .error { color: #ff4d4d; font-weight: bold; }
+        .success { color: #00e676; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="box">
+        <h2>1. Autentificare Admin</h2>
+        <input type="text" id="username" placeholder="Username (scrie: admin)">
+        <input type="password" id="password" placeholder="Parola (scrie: parola123)">
+        <button onclick="login()">Login</button>
+        <p id="loginMessage"></p>
+
+        <div id="uploadSection">
+            <h2>2. Importă Date (CSV)</h2>
+            <select id="dataType">
+                <option value="tdi">Admitere la Tratament (TDI)</option>
+                <option value="urgente">Urgențe Medicale</option>
+                <option value="capturi">Confiscări / Capturi</option>
+                <option value="infractiuni">Infracționalitate</option>
+                <option value="prevenire">Campanii Prevenire</option>
+            </select>
+            <input type="number" id="year" placeholder="Anul (ex: 2023)">
+            <input type="file" id="csvFile" accept=".csv">
+            <button onclick="uploadCSV()" style="background: #007bff;">Încarcă Fișierul CSV</button>
+        </div>
+    </div>
+
+    <h3>Răspuns Server (Monitor de Test):</h3>
+    <pre id="output">Aștept comenzi...</pre>
+
+    <script>
+        function login() {
+            const u = document.getElementById('username').value;
+            const p = document.getElementById('password').value;
+
+            fetch('../api/admin/login.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: u, password: p })
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('output').innerText = JSON.stringify(data, null, 2);
+
+                if(data.status == 'success') {
+                    document.getElementById('loginMessage').innerHTML = "<span class='success'>Ești logat! Formularul a fost deblocat.</span>";
+                    document.getElementById('uploadSection').style.display = 'block';
+                } else {
+                    document.getElementById('loginMessage').innerHTML = "<span class='error'>" + data.message + "</span>";
+                }
+            })
+            .catch(err => {
+                document.getElementById('output').innerText = "Eroare rețea: " + err;
+            });
+        }
+
+        function uploadCSV() {
+            const fileInput = document.getElementById('csvFile');
+            const year = document.getElementById('year').value;
+            const dataType = document.getElementById('dataType').value;
+
+            if (fileInput.files.length == 0 || !year) {
+                alert("Te rog alege un fișier și completează anul!"); 
+                return;
+            }
+
+            let formData = new FormData();
+            formData.append('csv_file', fileInput.files[0]);
+            formData.append('year', year);
+            formData.append('data_type', dataType);
+
+            document.getElementById('output').innerText = "Se procesează fișierul... Te rog așteaptă.";
+
+            fetch('../api/admin/import_csv.php', {
+                method: 'POST',
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                document.getElementById('output').innerText = JSON.stringify(data, null, 2);
+            })
+            .catch(err => {
+                document.getElementById('output').innerText = "Eroare la upload: " + err;
+            });
+        }
+    </script>
+</body>
+</html>
