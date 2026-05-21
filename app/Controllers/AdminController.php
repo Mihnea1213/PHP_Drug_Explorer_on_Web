@@ -8,14 +8,25 @@ class AdminController {
         $this->adminRepo = new AdminRepository();
     }
 
-    //Verific mereu daca cine cheama aceste functii este admin logat
     private function checkAuth() {
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            http_response_code(405);
+            echo json_encode(["status" => "error", "message" => "Metoda HTTP nepermisa."]);
+            exit;
+        }
         if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] !== true) {
             http_response_code(401);
             echo json_encode(["status" => "error", "message" => "Acces interzis!"]);
+            exit;
+        }
+        $providedToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+        $sessionToken = $_SESSION['csrf_token'] ?? '';
+        if ($providedToken === '' || $sessionToken === '' || !hash_equals($sessionToken, $providedToken)) {
+            http_response_code(403);
+            echo json_encode(["status" => "error", "message" => "Token CSRF invalid sau lipsa."]);
             exit;
         }
     }

@@ -9,32 +9,48 @@ class StoreRepository {
         $this->db = Database::getInstance();
     }
 
-    //Functia de cumparare droguri
     public function createPurchase(Purchase $purchase) {
-        //Verific daca am destule droguri de vanzare
-        $currentYear = date('Y');
+        $stmtTotal = $this->db->prepare("SELECT COALESCE(SUM(quantity), 0) FROM seizures WHERE drug_id = ?");
+        $stmtTotal->execute([$purchase->drug_id]);
+        $totalStock = (float)$stmtTotal->fetchColumn();
 
-        $stmtCheck = $this->db->prepare("SELECT SUM(quantity) as total_stock FROM seizures WHERE drug_id = ? AND year = ?");
-        $stmtCheck->execute([$purchase->drug_id, 2022]);
-        $stock = $stmtCheck->fetchColumn();
-
-        if ($stock < $purchase->quantity_bought) {
+        if ($totalStock < $purchase->quantity_bought) {
             throw new Exception("Stoc insuficient! ANA nu a confiscat destul din acest produs.");
         }
 
-        //Daca da, inregistrez comanda
-        $stmt = $this->db->prepare("INSERT INTO purchases (drug_id, customer_name, delivery_address, quantity_bought) VALUES (?, ?, ?, ?)");
-        $stmt->execute([
-            $purchase->drug_id, 
-            $purchase->customer_name, 
-            $purchase->delivery_address, 
-            $purchase->quantity_bought
-        ]);
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                "INSERT INTO purchases (drug_id, customer_name, delivery_address, quantity_bought) VALUES (?, ?, ?, ?)"
+            );
+            $stmt->execute([
+                $purchase->drug_id,
+                $purchase->customer_name,
+                $purchase->delivery_address,
+                $purchase->quantity_bought
+            ]);
 
-        //Scad din stocul de confiscari
-        $stmtDeduct = $this->db->prepare("UPDATE seizures SET quantity = quantity - ? WHERE drug_id = ? AND year = ? AND quantity >= ? LIMIT 1");
-        $stmtDeduct->execute([$purchase->quantity_bought, $purchase->drug_id, 2022, $purchase->quantity_bought]);
+            // Deduct from seizures starting with most recent year so older data stays intact for historical charts
+            $remaining = $purchase->quantity_bought;
+            $stmtRows = $this->db->prepare(
+                "SELECT id, quantity FROM seizures WHERE drug_id = ? AND quantity > 0 ORDER BY year DESC, id DESC"
+            );
+            $stmtRows->execute([$purchase->drug_id]);
+            $rows = $stmtRows->fetchAll();
 
-       return true; 
+            $stmtUpdate = $this->db->prepare("UPDATE seizures SET quantity = quantity - ? WHERE id = ?");
+            foreach ($rows as $row) {
+                if ($remaining <= 0) break;
+                $deduct = min($remaining, (float)$row['quantity']);
+                $stmtUpdate->execute([$deduct, $row['id']]);
+                $remaining -= $deduct;
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (Exception $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 }

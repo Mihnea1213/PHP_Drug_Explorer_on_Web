@@ -18,11 +18,11 @@ class StoreController {
             return;
         }
 
-        //Creez modelul
+        // XSS prevention happens on the consumer (front-end uses textContent); storing raw keeps data clean
         $purchase = new Purchase(
-            $data['drug_id'],
-            htmlspecialchars($data['customer_name']), //Previn XSS
-            htmlspecialchars($data['delivery_address'] ?? 'Ridicare Personala'),
+            (int)$data['drug_id'],
+            trim($data['customer_name']),
+            trim($data['delivery_address'] ?? 'Ridicare Personala'),
             (float)$data['quantity']
         );
 

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Drug Explorer — Statistici</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Drug Explorer</h1>
+        <nav class="site-nav" aria-label="Navigare principala">
+            <a href="index.html" aria-current="page">Statistici</a>
+            <a href="auth.html">Cont</a>
+            <a href="store.html">Magazin</a>
+            <a href="admin.html">Admin</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="card" aria-labelledby="filterTitle">
+            <h2 id="filterTitle">Filtre</h2>
+            <form id="filterForm" class="form-grid">
+                <div class="form-field">
+                    <label for="drug">Drog</label>
+                    <select id="drug" name="drug_id">
+                        <option value="">Toate drogurile</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="startYear">An inceput</label>
+                    <input type="number" id="startYear" name="start_year" value="2015" min="2000" max="2100">
+                </div>
+                <div class="form-field">
+                    <label for="endYear">An sfarsit</label>
+                    <input type="number" id="endYear" name="end_year" value="2022" min="2000" max="2100">
+                </div>
+                <div class="form-field">
+                    <label>&nbsp;</label>
+                    <button type="submit">Aplica filtre</button>
+                </div>
+            </form>
+            <p id="status" class="status" hidden></p>
+        </section>
+
+        <section class="card" aria-labelledby="chartTitle">
+            <h2 id="chartTitle">Admiteri la tratament (TDI)</h2>
+            <p class="muted">Numarul total de admiteri la tratament agregat pe an, in functie de filtrele selectate.</p>
+            <div id="chartContainer" class="chart-container" aria-live="polite"></div>
+
+            <hr class="divider">
+
+            <h3>Export</h3>
+            <div class="button-row">
+                <button type="button" id="exportPng" class="btn-secondary">PNG</button>
+                <button type="button" id="exportWebp" class="btn-secondary">WebP</button>
+                <button type="button" id="exportSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="exportCsv" class="btn-secondary">CSV (TDI)</button>
+                <button type="button" id="exportCsvEmergencies" class="btn-secondary">CSV (Urgente)</button>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="emergenciesTitle">
+            <h2 id="emergenciesTitle">Urgente medicale (cazuri)</h2>
+            <p class="muted">Tabel rezumat al cazurilor pe an si categorie de varsta.</p>
+            <div id="emergenciesTable"></div>
+        </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script type="module" src="assets/js/pages/stats.js"></script>
+</body>
+</html>

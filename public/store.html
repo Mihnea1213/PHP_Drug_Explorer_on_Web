@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Drug Explorer — Magazin</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Drug Explorer</h1>
+        <nav class="site-nav" aria-label="Navigare principala">
+            <a href="index.html">Statistici</a>
+            <a href="auth.html">Cont</a>
+            <a href="store.html" aria-current="page">Magazin</a>
+            <a href="admin.html">Admin</a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="card" aria-labelledby="storeTitle">
+            <h2 id="storeTitle">Comanda</h2>
+            <p class="muted">
+                Comenzile sunt onorate din stocul de capturi al ANA pentru anul curent in baza de date.
+                Daca cantitatea ceruta depaseste stocul disponibil, comanda este refuzata.
+            </p>
+
+            <form id="buyForm" class="form-grid">
+                <div class="form-field">
+                    <label for="drug">Drog</label>
+                    <select id="drug" name="drug_id" required>
+                        <option value="">Selecteaza un drog</option>
+                    </select>
+                </div>
+                <div class="form-field">
+                    <label for="quantity">Cantitate</label>
+                    <input type="number" id="quantity" name="quantity" min="0.001" step="0.001" required>
+                </div>
+                <div class="form-field" style="grid-column: 1 / -1;">
+                    <label for="customerName">Nume client</label>
+                    <input type="text" id="customerName" name="customer_name" required>
+                </div>
+                <div class="form-field" style="grid-column: 1 / -1;">
+                    <label for="deliveryAddress">Adresa livrare (optional)</label>
+                    <input type="text" id="deliveryAddress" name="delivery_address" placeholder="Ridicare personala">
+                </div>
+                <div class="form-field">
+                    <label>&nbsp;</label>
+                    <button type="submit">Plaseaza comanda</button>
+                </div>
+            </form>
+
+            <p id="status" class="status" hidden></p>
+        </section>
+    </main>
+
+    <script type="module" src="assets/js/pages/store.js"></script>
+</body>
+</html>

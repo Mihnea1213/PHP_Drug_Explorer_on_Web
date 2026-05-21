@@ -3,10 +3,23 @@ session_start();
 header('Content-Type: application/json');
 require_once '../../config/Database.php';
 
-//Verificam autentificarea
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+    http_response_code(405);
+    echo json_encode(["status" => "error", "message" => "Metoda HTTP nepermisa."]);
+    exit;
+}
+
 if (!isset($_SESSION['is_admin']) || $_SESSION['is_admin'] != true) {
     http_response_code(401);
     echo json_encode(["status" => "error", "message" => "Acces neautorizat! Trebuie să te loghezi mai întâi."]);
+    exit;
+}
+
+$providedToken = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+$sessionToken = $_SESSION['csrf_token'] ?? '';
+if ($providedToken === '' || $sessionToken === '' || !hash_equals($sessionToken, $providedToken)) {
+    http_response_code(403);
+    echo json_encode(["status" => "error", "message" => "Token CSRF invalid sau lipsa."]);
     exit;
 }
 

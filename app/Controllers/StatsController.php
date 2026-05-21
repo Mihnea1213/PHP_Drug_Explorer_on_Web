@@ -27,8 +27,7 @@
             echo json_encode([
                 "status" => "success",
                 "data" => [
-                    //Cerere de la Repository
-                    $tdiData => $this->statsRepo->getTdiStats($start_year, $end_year, $drug_id),
+                    "treatment_admissions" => $tdiData,
                     "medical_emergencies" => $this->statsRepo->getEmergencyStats($start_year, $end_year, $drug_id)
                 ]
             ]);
