@@ -129,5 +129,15 @@ class ClientController {
             echo json_encode(["status" => "error", "message" => "Username sau parola incorecta."]);
         }
     }
+
+    public function logout() {
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        unset($_SESSION['is_client']);
+        unset($_SESSION['client_id']);
+        unset($_SESSION['client_csrf_token']);
+        
+        session_destroy();
+        echo json_encode(["status" => "success", "message" => "Client deconectat."]);
+    }
 }
 ?>

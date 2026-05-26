@@ -65,6 +65,18 @@ switch ($action) {
         $controller->firstTimeSetup();
         break;
 
+    case 'admin_logout':
+        require_once '../app/Controllers/AdminController.php';
+        $controller = new AdminController();
+        $controller->logout();
+        break;
+
+    case 'client_logout':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->logout();
+        break;
+
     default:
         http_response_code(404);
         echo json_encode(["status" => "error", "message" => "Endpoint invalid. Alege o actiune (?action=...)"]);

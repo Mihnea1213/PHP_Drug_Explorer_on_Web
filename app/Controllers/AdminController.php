@@ -118,5 +118,15 @@ class AdminController {
             echo json_encode(["status" => "error", "message" => "Eroare la baza de date."]);
         }
     }
+
+    public function logout() {
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+        unset($_SESSION['is_admin']);
+        unset($_SESSION['admin_id']);
+        unset($_SESSION['csrf_token']);
+        
+        session_destroy();
+        echo json_encode(["status" => "success", "message" => "Admin deconectat."]);
+    }
 }
 ?>
