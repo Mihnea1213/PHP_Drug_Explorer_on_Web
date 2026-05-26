@@ -34,7 +34,7 @@ if (!$year || !$dataType || !isset($_FILES['csv_file'])) {
 
 $file = $_FILES['csv_file'];
 
-function getDrugId($db, $name) {
+function getDrugId(PDO $db, string $name): ?int {
     $name = trim($name);
     if (empty($name) || $name == "Total") return null;
     $stmt = $db->prepare ("INSERT OR IGNORE INTO drugs (name) VALUES (?)");

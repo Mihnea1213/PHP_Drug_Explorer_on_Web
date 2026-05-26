@@ -3,7 +3,7 @@ require_once __DIR__ . '/../Repositories/StatsRepository.php';
 
 class StatsController
 {
-    private $statsRepo;
+    private StatsRepository $statsRepo;
 
     public function __construct()
     {
@@ -16,13 +16,13 @@ class StatsController
         echo json_encode(["status" => "success", "data" => ["drugs" => $drugs]]);
     }
 
-    private function fetchAllData($start_year, $end_year, $drug_id)
+    private function fetchAllData(int $start_year, int $end_year, ?int $drug_id)
     {
         return [
             "consumption_tdi" => $this->statsRepo->getTdiStats($start_year, $end_year, $drug_id),
             "medical_emergencies" => $this->statsRepo->getEmergencyStats($start_year, $end_year, $drug_id),
             "seizures" => $this->statsRepo->getSeizuresStats($start_year, $end_year, $drug_id),
-            "offences" => $this->statsRepo->getOffencesStats($start_year, $end_year, $drug_id),
+            "offences" => $this->statsRepo->getOffencesStats($start_year, $end_year),
             "prevention" => $this->statsRepo->getPreventionStats($start_year, $end_year)
         ];
     }

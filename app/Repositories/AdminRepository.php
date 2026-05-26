@@ -2,14 +2,14 @@
 require_once __DIR__ . '/../../config/Database.php';
 
 class AdminRepository {
-    private $db;
+    private PDO $db;
 
     public function __construct() {
         $this->db = Database::getInstance();
     }
 
     //Stergere dupa an si categorie
-    public function deleteDataByYear($dataType, $year) {
+    public function deleteDataByYear(string $dataType, int $year) {
         $tableMap = [
             'tdi' => 'treatment_admissions',
             'urgente' => 'medical_emergencies',
@@ -61,7 +61,7 @@ class AdminRepository {
         }
     }
 
-    public function updateAdminSetup($adminId, $passwordHash, $questionId, $answerHash) {
+    public function updateAdminSetup(int $adminId, string $passwordHash, int $questionId, string $answerHash) {
         $stmt = $this->db->prepare("UPDATE admins SET password_hash = ?, security_question_id = ?, security_answer_hash = ?, needs_setup = 0 WHERE id = ?");
         return $stmt->execute([$passwordHash, $questionId, $answerHash, $adminId]);
     }

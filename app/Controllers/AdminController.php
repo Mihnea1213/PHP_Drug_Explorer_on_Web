@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../Repositories/AdminRepository.php';
 
 class AdminController {
-    private $adminRepo;
+    private AdminRepository $adminRepo;
 
     public function __construct() {
         $this->adminRepo = new AdminRepository();

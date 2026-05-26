@@ -1,8 +1,8 @@
 <?php
 
 class Database {
-    private static $instance = null;
-    private $conn;
+    private static ?Database $instance = null;
+    private PDO $conn;
 
     private function __construct() {
         try {

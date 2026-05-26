@@ -2,14 +2,14 @@
 require_once __DIR__ . '/../Repositories/ClientRepository.php';
 
 class ClientController {
-    private $clientRepo;
+    private ClientRepository $clientRepo;
 
     public function __construct() {
         $this->clientRepo = new ClientRepository();
     }
 
     //Validez cerinte minime de securitate
-    private function validatePasswordComplexity($password, $confirmPassword) {
+    private function validatePasswordComplexity(string $password, string $confirmPassword) {
         if ($password !== $confirmPassword) {
             throw new Exception("Parolele introduse nu coincid.");
         }

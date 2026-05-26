@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../config/Database.php';
 
 class StatsRepository {
-    private $db;
+    private PDO $db;
 
     public function __construct() {
         $this->db = Database::getInstance();
@@ -16,7 +16,7 @@ class StatsRepository {
 
 
     //Extragerea datelor TDI
-    public function getTdiStats($startYear, $endYear, $drugId = null) {
+    public function getTdiStats(int $startYear, int $endYear, ?int $drugId = null) {
         $sql = "SELECT year, category_age, treatment_type, SUM(admission_count) as total_admissions FROM treatment_admissions WHERE year BETWEEN ? AND ?";
         $params = [$startYear, $endYear];
         if ($drugId) {
@@ -29,7 +29,7 @@ class StatsRepository {
         return $stmt->fetchAll();
     }
 
-    public function getEmergencyStats($startYear, $endYear, $drugId = null) {
+    public function getEmergencyStats(int $startYear, int $endYear, ?int $drugId = null) {
         $sql = "SELECT year, category_age, SUM(case_count) as total_cases FROM medical_emergencies WHERE year BETWEEN ? AND ?";
         $params = [$startYear, $endYear];
         if ($drugId) { $sql .= " AND drug_id = ?"; $params[] = $drugId; }
@@ -39,7 +39,7 @@ class StatsRepository {
         return $stmt->fetchAll();
     }
 
-    public function getSeizuresStats($startYear, $endYear, $drugId = null) {
+    public function getSeizuresStats(int $startYear, int $endYear, ?int $drugId = null) {
         $sql = "SELECT s.year, u.name as unit, SUM(s.quantity) as total FROM seizures s JOIN units u ON s.unit_id = u.id WHERE s.year BETWEEN ? AND ?";
         $params = [$startYear, $endYear];
         if ($drugId) { $sql .= " AND s.drug_id = ?"; $params[] = $drugId; }
@@ -49,14 +49,14 @@ class StatsRepository {
         return $stmt->fetchAll();
     }
 
-    public function getOffencesStats($startYear, $endYear, $drugId = null) {
+    public function getOffencesStats(int $startYear, int $endYear) {
         $sql = "SELECT year, category, SUM(count_value) as total FROM offences WHERE year BETWEEN ? AND ? GROUP BY year, category ORDER BY year ASC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$startYear, $endYear]);
         return $stmt->fetchAll();
     }
 
-    public function getPreventionStats($startYear, $endYear) {
+    public function getPreventionStats(int $startYear, int $endYear) {
         $sql = "SELECT year, type, SUM(participants_count) as total_participants, SUM(activity_count) as total_activities FROM prevention_campaigns WHERE year BETWEEN ? AND ? GROUP BY year, type ORDER BY year ASC";
         $stmt = $this->db->prepare($sql);
         $stmt->execute([$startYear, $endYear]);

@@ -3,7 +3,7 @@ require_once __DIR__ . '/../Repositories/StoreRepository.php';
 require_once __DIR__ . '/../Models/Purchase.php';
 
 class StoreController {
-    private $storeRepo;
+    private StoreRepository $storeRepo;
     
     public function __construct() {
         $this->storeRepo = new StoreRepository();
