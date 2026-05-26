@@ -22,11 +22,20 @@ if (empty($username) || empty($password)) {
 try {
     $db = Database::getInstance();
 
-    $stmt = $db->prepare("SELECT id, password_hash FROM admins WHERE username = ?");
+    $stmt = $db->prepare("SELECT * FROM admins WHERE username = ?");
     $stmt->execute([$username]);
     $admin = $stmt->fetch();
 
     if ($admin && password_verify($password, $admin['password_hash'])) {
+        if ($admin['needs_setup'] == 1) {
+            $_SESSION['pending_setup_admin_id'] = $admin['id'];
+            echo json_encode([
+                "status" => "setup_required", 
+                "message" => "Pentru siguranța sistemului, trebuie să îți schimbi parola inițială și să setezi întrebarea de securitate!"
+            ]);
+            exit;
+        }
+    
         // Rotate session ID on auth boundary to prevent session fixation
         session_regenerate_id(true);
         $_SESSION['is_admin'] = true;

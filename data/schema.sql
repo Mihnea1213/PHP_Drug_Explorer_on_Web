@@ -12,25 +12,25 @@ DROP TABLE IF EXISTS clients;
 DROP TABLE IF EXISTS security_questions;
 
 --Tabel pt tipurile de droguri
-CREATE TABLE drugs (
+CREATE TABLE IF NOT EXISTS drugs (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE,
     category TEXT
 );
 
 --Tabel nou pt unitati de masura
-CREATE TABLE units (
+CREATE TABLE IF NOT EXISTS units (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE genders (
+CREATE TABLE IF NOT EXISTS genders (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     name TEXT NOT NULL UNIQUE
 );
 
 --Tabel pt confiscari (+ tinem aici si "stocul" magazinului)
-CREATE TABLE seizures (
+CREATE TABLE IF NOT EXISTS seizures (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     drug_id INTEGER,
     quantity REAL NOT NULL CHECK(quantity >= 0),
@@ -41,7 +41,7 @@ CREATE TABLE seizures (
 );
 
 --Tabel pt infractiuni (dosare penale, persoane cercetate)
-CREATE TABLE offences (
+CREATE TABLE IF NOT EXISTS offences (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     category TEXT NOT NULL,
     count_value INTEGER NOT NULL,
@@ -54,7 +54,7 @@ CREATE TABLE offences (
 );
 
 --Tabel pt urgente medicale
-CREATE TABLE medical_emergencies (
+CREATE TABLE IF NOT EXISTS medical_emergencies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     drug_id INTEGER,
     case_count INTEGER NOT NULL,
@@ -90,11 +90,14 @@ CREATE TABLE IF NOT EXISTS purchases (
 CREATE TABLE IF NOT EXISTS admins (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
-    password_hash TEXT NOT NULL
+    password_hash TEXT NOT NULL,
+    needs_setup INTEGER DEFAULT 1,
+    security_question_id INTEGER NULL,
+    security_answer_hash TEXT NULL
 );
 
 -- Tabel pt consum (TDI - Admitere la tratament)
-CREATE TABLE treatment_admissions (
+CREATE TABLE IF NOT EXISTS treatment_admissions (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     drug_id INTEGER,
     admission_count INTEGER NOT NULL,

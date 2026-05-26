@@ -70,5 +70,53 @@ class AdminController {
             echo json_encode(["status" => "error", "message" => $e->getMessage()]);
         }
     }
+
+    // Actiune pentru Setup Initial Admin
+    public function firstTimeSetup() {
+        if (session_status() === PHP_SESSION_NONE) { session_start(); }
+
+        if (!isset($_SESSION['pending_setup_admin_id'])) {
+            http_response_code(403);
+            echo json_encode(["status" => "error", "message" => "Nu ești autorizat să faci acest setup."]);
+            return;
+        }
+
+        $data = json_decode(file_get_contents("php://input"), true);
+        $newPass = $data['new_password'] ?? '';
+        $confirmPass = $data['confirm_password'] ?? '';
+        $questionId = filter_var($data['question_id'] ?? null, FILTER_VALIDATE_INT);
+        $answer = trim($data['security_answer'] ?? '');
+
+        if (empty($newPass) || empty($confirmPass) || !$questionId || empty($answer)) {
+            http_response_code(400);
+            echo json_encode(["status" => "error", "message" => "Toate câmpurile sunt obligatorii."]);
+            return;
+        }
+
+        if ($newPass !== $confirmPass) {
+            http_response_code(400);
+            echo json_encode(["status" => "error", "message" => "Parolele noi nu coincid!"]);
+            return;
+        }
+
+        if (!preg_match('/^(?=.*[A-Z])(?=.*\d).{8,}$/', $newPass)) {
+            http_response_code(400);
+            echo json_encode(["status" => "error", "message" => "Parola trebuie să aibă minim 8 caractere, o majusculă și o cifră."]);
+            return;
+        }
+
+        $passHash = password_hash($newPass, PASSWORD_DEFAULT);
+        $ansHash = password_hash(strtolower($answer), PASSWORD_DEFAULT);
+        $adminId = $_SESSION['pending_setup_admin_id'];
+
+        try {
+            $this->adminRepo->updateAdminSetup($adminId, $passHash, $questionId, $ansHash);
+            unset($_SESSION['pending_setup_admin_id']);
+            echo json_encode(["status" => "success", "message" => "Setup complet! Contul tău este securizat. Acum te poți loga."]);
+        } catch (Exception $e) {
+            http_response_code(500);
+            echo json_encode(["status" => "error", "message" => "Eroare la baza de date."]);
+        }
+    }
 }
 ?>

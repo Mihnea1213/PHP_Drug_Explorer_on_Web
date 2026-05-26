@@ -20,7 +20,11 @@ try {
     //Populez catev adroguri standera
     $db->exec("INSERT OR IGNORE INTO drugs (name, category) VALUES ('Canabis', 'Risc'), ('Cocaină', 'Risc Mare'), ('Heroină', 'Risc Mare'), ('MDMA', 'Risc Mare'), ('NSP', 'Risc')");
 
-    echo "Nomenclatoarele (Genuri, Unitati, Droguri) au fost injectate!\n";
+    //Creare admin implicit
+    $defaultAdminPass = password_hash('changeme', PASSWORD_DEFAULT);
+    $db->exec("INSERT OR IGNORE INTO admins (username, password_hash, needs_setup) VALUES ('admin', '$defaultAdminPass', 1)");
+
+    echo "Nomenclatoarele (Genuri, Unitati, Droguri) si Adminul au fost injectate!\n";
 
     chmod(__DIR__ . '/../data', 0777);
     chmod(__DIR__ . '/../data/dew_database.db', 0777);

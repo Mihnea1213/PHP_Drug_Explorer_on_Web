@@ -59,6 +59,12 @@ switch ($action) {
         $controller->exportReport();
         break;
 
+    case 'setup_admin':
+        require_once '../app/Controllers/AdminController.php';
+        $controller = new AdminController();
+        $controller->firstTimeSetup();
+        break;
+
     default:
         http_response_code(404);
         echo json_encode(["status" => "error", "message" => "Endpoint invalid. Alege o actiune (?action=...)"]);

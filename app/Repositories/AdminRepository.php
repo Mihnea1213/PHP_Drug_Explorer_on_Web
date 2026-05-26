@@ -60,4 +60,9 @@ class AdminRepository {
             throw new Exception("Eroare la stergerea bazei de date: " . $e->getMessage());
         }
     }
+
+    public function updateAdminSetup($adminId, $passwordHash, $questionId, $answerHash) {
+        $stmt = $this->db->prepare("UPDATE admins SET password_hash = ?, security_question_id = ?, security_answer_hash = ?, needs_setup = 0 WHERE id = ?");
+        return $stmt->execute([$passwordHash, $questionId, $answerHash, $adminId]);
+    }
 }

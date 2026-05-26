@@ -45,6 +45,23 @@ class StoreController {
             return;
         }
 
+        $stmtDrug = $this->storeRepo->getDb()->prepare("SELECT name FROM drugs WHERE id = ?");
+        $stmtDrug->execute([(int)$data['drug_id']]);
+        $drugName = $stmtDrug->fetchColumn();
+
+        if ((float)$data['quantity'] > 5.0) {
+            http_response_code(403);
+            echo json_encode(["status" => "error", "message" => "Tranzacție respinsă! Limita legală pentru consum propriu este de 5 grame per tranzacție."]);
+            return;
+        }
+
+        if (strtolower($drugName) !== 'canabis') {
+            http_response_code(403);
+            echo json_encode(["status" => "error", "message" => "Tranzacție respinsă! Simulatorul permite doar achiziția de substanțe decriminalizate (Canabis)."]);
+            return;
+        }
+
+
         $purchase = new Purchase(
             (int)$data['drug_id'],
             trim(htmlspecialchars($data['customer_name'])),

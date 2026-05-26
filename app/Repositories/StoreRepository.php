@@ -9,6 +9,10 @@ class StoreRepository {
         $this->db = Database::getInstance();
     }
 
+    public function getDb() { 
+        return $this->db; 
+    }
+
     public function createPurchase(Purchase $purchase) {
         $stmtTotal = $this->db->prepare("SELECT COALESCE(SUM(quantity), 0) FROM seizures WHERE drug_id = ?");
         $stmtTotal->execute([$purchase->drug_id]);
