@@ -53,6 +53,12 @@ switch ($action) {
         $controller->loginClient();
         break;
 
+    case 'export_stats':
+        require_once '../app/Controllers/StatsController.php';
+        $controller = new StatsController();
+        $controller->exportReport();
+        break;
+
     default:
         http_response_code(404);
         echo json_encode(["status" => "error", "message" => "Endpoint invalid. Alege o actiune (?action=...)"]);

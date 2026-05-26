@@ -116,9 +116,12 @@ class ClientController {
         $client = $this->clientRepo->getClientByUsername($username);
 
         if ($client && password_verify($password, $client['password_hash'])) {
+            session_regenerate_id(true);
+        
             $_SESSION['is_client'] = true;
             $_SESSION['client_id'] = $client['id'];
             $_SESSION['client_username'] = $client['username'];
+            $_SESSION['client_csrf_token'] = bin2hex(random_bytes(32));
 
             echo json_encode(["status" => "success", "message" => "Autentificare cu succes ca si client!"]);
         } else {

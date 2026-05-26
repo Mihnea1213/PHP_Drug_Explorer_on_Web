@@ -38,4 +38,29 @@ class StatsRepository {
         $stmt->execute($params);
         return $stmt->fetchAll();
     }
+
+    public function getSeizuresStats($startYear, $endYear, $drugId = null) {
+        $sql = "SELECT s.year, u.name as unit, SUM(s.quantity) as total FROM seizures s JOIN units u ON s.unit_id = u.id WHERE s.year BETWEEN ? AND ?";
+        $params = [$startYear, $endYear];
+        if ($drugId) { $sql .= " AND s.drug_id = ?"; $params[] = $drugId; }
+        $sql .= " GROUP BY s.year, u.name ORDER BY s.year ASC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+        return $stmt->fetchAll();
+    }
+
+    public function getOffencesStats($startYear, $endYear, $drugId = null) {
+        $sql = "SELECT year, category, SUM(count_value) as total FROM offences WHERE year BETWEEN ? AND ? GROUP BY year, category ORDER BY year ASC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$startYear, $endYear]);
+        return $stmt->fetchAll();
+    }
+
+    public function getPreventionStats($startYear, $endYear) {
+        $sql = "SELECT year, type, SUM(participants_count) as total_participants, SUM(activity_count) as total_activities FROM prevention_campaigns WHERE year BETWEEN ? AND ? GROUP BY year, type ORDER BY year ASC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([$startYear, $endYear]);
+        return $stmt->fetchAll();
+    }
 }
+?>
