@@ -3,6 +3,7 @@ import { $, clear, el, setStatus } from '../dom.js';
 import { renderTdiChart } from '../charts.js';
 import { exportVisualization } from '../export.js';
 import { downloadCsv } from '../csv.js';
+import '../nav.js';
 
 const state = {
     chartSvg: null,
@@ -56,8 +57,8 @@ async function loadStats() {
     setStatus($('#status'), 'Se incarca datele...', 'info');
     try {
         const res = await apiGet('get_stats', params);
-        state.stats = res.data ?? { treatment_admissions: [], medical_emergencies: [] };
-        state.chartSvg = renderTdiChart($('#chartContainer'), state.stats.treatment_admissions || []);
+        state.stats = res.data ?? { consumption_tdi: [], medical_emergencies: [] };
+        state.chartSvg = renderTdiChart($('#chartContainer'), state.stats.consumption_tdi || []);
         renderEmergenciesTable(state.stats.medical_emergencies || []);
         setStatus($('#status'), 'Date incarcate cu succes.', 'success');
     } catch (err) {
@@ -110,7 +111,7 @@ function onExportCsv(kind) {
         return;
     }
     if (kind === 'tdi') {
-        const tdi = state.stats.treatment_admissions || [];
+        const tdi = state.stats.consumption_tdi || [];
         const rows = [
             ['An', 'Categorie varsta', 'Tip tratament', 'Admiteri'],
             ...tdi.map(d => [d.year, d.category_age, d.treatment_type, d.total_admissions]),

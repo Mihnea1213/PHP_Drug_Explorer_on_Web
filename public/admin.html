@@ -14,6 +14,7 @@
             <a href="auth.html">Cont</a>
             <a href="store.html">Magazin</a>
             <a href="admin.html" aria-current="page">Admin</a>
+            <button type="button" id="logoutBtn" class="btn-secondary" hidden>Iesi</button>
         </nav>
     </header>
 
@@ -36,6 +37,42 @@
                     <button type="submit">Login</button>
                 </div>
             </form>
+        </section>
+
+        <section class="card" id="setupSection" hidden aria-labelledby="setupTitle">
+            <h2 id="setupTitle">Setup initial administrator</h2>
+            <p class="muted">
+                Aceasta este prima ta autentificare. Schimba parola implicita si seteaza o intrebare de securitate
+                inainte de a accesa panoul de administrare.
+            </p>
+            <form id="adminSetupForm" class="form-grid">
+                <div class="form-field">
+                    <label for="setupNewPassword">Parola noua</label>
+                    <input type="password" id="setupNewPassword" name="new_password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="form-field">
+                    <label for="setupConfirm">Confirma parola</label>
+                    <input type="password" id="setupConfirm" name="confirm_password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="form-field" style="grid-column: 1 / -1;">
+                    <label for="setupQuestion">Intrebare de securitate</label>
+                    <select id="setupQuestion" name="question_id" required>
+                        <option value="1">Cum se cheama animalul tau de companie?</option>
+                        <option value="2">Care este numele mamei tale inainte de casatorie?</option>
+                        <option value="3">Care este orasul in care te-ai nascut?</option>
+                        <option value="4">Care este cartea ta preferata?</option>
+                    </select>
+                </div>
+                <div class="form-field" style="grid-column: 1 / -1;">
+                    <label for="setupAnswer">Raspuns secret</label>
+                    <input type="text" id="setupAnswer" name="security_answer" required>
+                </div>
+                <div class="form-field">
+                    <label>&nbsp;</label>
+                    <button type="submit">Salveaza setup</button>
+                </div>
+            </form>
+            <p class="muted">Parola trebuie sa aiba minim 8 caractere, o majuscula si o cifra.</p>
         </section>
 
         <div id="adminPanel" hidden>

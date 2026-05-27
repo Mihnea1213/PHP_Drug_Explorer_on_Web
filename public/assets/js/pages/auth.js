@@ -1,5 +1,6 @@
 import { apiPost } from '../api.js';
 import { $, setStatus } from '../dom.js';
+import '../nav.js';
 
 function init() {
     $('#loginForm').addEventListener('submit', onLogin);

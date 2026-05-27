@@ -1,5 +1,6 @@
 import { apiGet, apiPost } from '../api.js';
 import { $, setStatus } from '../dom.js';
+import '../nav.js';
 
 async function init() {
     await loadDrugs();
