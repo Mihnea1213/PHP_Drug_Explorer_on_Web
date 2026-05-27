@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Drug Explorer — Inregistrare</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Drug Explorer</h1>
+        <nav class="site-nav" aria-label="Navigare principala">
+            <a href="index.html">Statistici</a>
+            <a href="auth.html" aria-current="page">Cont</a>
+            <a href="store.html">Magazin</a>
+            <a href="admin.html">Admin</a>
+            <button type="button" id="logoutBtn" class="btn-secondary" hidden>Iesi</button>
+        </nav>
+    </header>
+
+    <main>
+        <p id="status" class="status" role="status" hidden></p>
+
+        <section class="card" aria-labelledby="registerTitle">
+            <h2 id="registerTitle">Inregistrare cont nou</h2>
+            <form id="registerForm" class="form-grid" autocomplete="on">
+                <div class="form-field form-field--full">
+                    <label for="regUsername">Username</label>
+                    <input type="text" id="regUsername" name="username" required autocomplete="username">
+                </div>
+                <div class="form-field">
+                    <label for="regPassword">Parola</label>
+                    <input type="password" id="regPassword" name="password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="form-field">
+                    <label for="regConfirm">Confirma parola</label>
+                    <input type="password" id="regConfirm" name="confirm_password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="form-field form-field--full">
+                    <label for="regQuestion">Intrebare de securitate</label>
+                    <select id="regQuestion" name="question_id" required>
+                        <option value="">Alege o intrebare</option>
+                        <option value="1">Cum se cheama animalul tau de companie?</option>
+                        <option value="2">Care este numele mamei tale inainte de casatorie?</option>
+                        <option value="3">Care este orasul in care te-ai nascut?</option>
+                        <option value="4">Care este cartea ta preferata?</option>
+                    </select>
+                </div>
+                <div class="form-field form-field--full">
+                    <label for="regAnswer">Raspuns secret</label>
+                    <input type="text" id="regAnswer" name="security_answer" required>
+                </div>
+                <div class="form-field form-field--full">
+                    <button type="submit">Creeaza cont</button>
+                </div>
+            </form>
+            <p class="muted">Parola trebuie sa aiba minim 8 caractere, o majuscula si o cifra.</p>
+            <p class="muted auth-links"><a href="auth.html">Ai deja cont? Logheaza-te.</a></p>
+        </section>
+    </main>
+
+    <script type="module" src="assets/js/pages/register.js"></script>
+</body>
+</html>

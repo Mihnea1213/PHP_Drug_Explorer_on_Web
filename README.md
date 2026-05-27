@@ -76,14 +76,17 @@ data/
 public/
   index.php      Front controller
   index.html     Stats dashboard
-  auth.html      Login / register / reset
+  auth.html      Login form
+  register.html  Account registration
+  reset.html     Password recovery via security question
+  account.html   Logged-in account view (logout, change password, profile)
   store.html     Simulated purchase
   admin.html     Admin panel
   assets/
     css/main.css
     js/
       api.js, dom.js, csv.js, charts.js, export.js, report.js, nav.js
-      pages/{stats,auth,store,admin}.js
+      pages/{stats,auth,register,reset,account,store,admin}.js
 ```
 
 ## Security

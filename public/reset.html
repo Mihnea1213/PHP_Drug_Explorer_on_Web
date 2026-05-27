@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Drug Explorer — Resetare parola</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Drug Explorer</h1>
+        <nav class="site-nav" aria-label="Navigare principala">
+            <a href="index.html">Statistici</a>
+            <a href="auth.html" aria-current="page">Cont</a>
+            <a href="store.html">Magazin</a>
+            <a href="admin.html">Admin</a>
+            <button type="button" id="logoutBtn" class="btn-secondary" hidden>Iesi</button>
+        </nav>
+    </header>
+
+    <main>
+        <p id="status" class="status" role="status" hidden></p>
+
+        <section class="card" aria-labelledby="resetTitle">
+            <h2 id="resetTitle">Resetare parola</h2>
+            <p class="muted">Confirma identitatea cu intrebarea de securitate aleasa la inregistrare.</p>
+            <form id="resetForm" class="form-grid">
+                <div class="form-field form-field--full">
+                    <label for="resUsername">Username</label>
+                    <input type="text" id="resUsername" name="username" required autocomplete="username">
+                </div>
+                <div class="form-field form-field--full">
+                    <label for="resQuestion">Intrebare de securitate</label>
+                    <select id="resQuestion" name="question_id" required>
+                        <option value="">Alege o intrebare</option>
+                        <option value="1">Cum se cheama animalul tau de companie?</option>
+                        <option value="2">Care este numele mamei tale inainte de casatorie?</option>
+                        <option value="3">Care este orasul in care te-ai nascut?</option>
+                        <option value="4">Care este cartea ta preferata?</option>
+                    </select>
+                </div>
+                <div class="form-field form-field--full">
+                    <label for="resAnswer">Raspuns secret</label>
+                    <input type="text" id="resAnswer" name="security_answer" required>
+                </div>
+                <div class="form-field">
+                    <label for="resNewPassword">Parola noua</label>
+                    <input type="password" id="resNewPassword" name="new_password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="form-field">
+                    <label for="resConfirm">Confirma parola noua</label>
+                    <input type="password" id="resConfirm" name="confirm_new_password" required minlength="8" autocomplete="new-password">
+                </div>
+                <div class="form-field form-field--action">
+                    <button type="submit" class="btn-warning">Schimba parola</button>
+                </div>
+            </form>
+            <p class="muted">Parola noua trebuie sa aiba minim 8 caractere, o majuscula si o cifra.</p>
+            <p class="muted auth-links"><a href="auth.html">Inapoi la autentificare</a></p>
+        </section>
+    </main>
+
+    <script type="module" src="assets/js/pages/reset.js"></script>
+</body>
+</html>

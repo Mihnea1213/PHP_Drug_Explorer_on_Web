@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Drug Explorer — Contul meu</title>
+    <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body>
+    <header class="site-header">
+        <h1>Drug Explorer</h1>
+        <nav class="site-nav" aria-label="Navigare principala">
+            <a href="index.html">Statistici</a>
+            <a href="account.html" aria-current="page">Cont</a>
+            <a href="store.html">Magazin</a>
+            <a href="admin.html">Admin</a>
+            <button type="button" id="logoutBtn" class="btn-secondary" hidden>Iesi</button>
+        </nav>
+    </header>
+
+    <main>
+        <p id="status" class="status" role="status" hidden></p>
+
+        <section class="card" aria-labelledby="accountTitle">
+            <h2 id="accountTitle">Contul meu</h2>
+            <dl class="account-info">
+                <dt>Username</dt>
+                <dd id="accountUsername">—</dd>
+                <dt>Membru de la</dt>
+                <dd id="accountSince">—</dd>
+            </dl>
+
+            <hr class="divider">
+
+            <h3>Actiuni</h3>
+            <div class="button-row">
+                <a href="reset.html" class="btn-link" id="changePasswordLink">Schimba parola</a>
+                <button type="button" id="accountLogout" class="btn-warning">Iesi din cont</button>
+            </div>
+        </section>
+    </main>
+
+    <script type="module" src="assets/js/pages/account.js"></script>
+</body>
+</html>

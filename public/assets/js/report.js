@@ -1,3 +1,5 @@
+import { toCsv } from './csv.js';
+
 function escapeHtml(value) {
     if (value === null || value === undefined) return '';
     return String(value).replace(/[&<>"']/g, ch => ({
@@ -44,6 +46,40 @@ function tableOrEmpty(headers, dataRows) {
     <thead>${tableHead(headers)}</thead>
     <tbody>${tableBody(dataRows)}</tbody>
 </table>`;
+}
+
+export function buildCsvReport({ stats, filters, drugLabel }) {
+    const tdi = stats.consumption_tdi || [];
+    const em = stats.medical_emergencies || [];
+    const sz = stats.seizures || [];
+    const off = stats.offences || [];
+    const pv = stats.prevention || [];
+
+    const rows = [
+        ['Sectiune', 'An', 'Cheie', 'Valoare'],
+        ['# Filtre', `${filters.start_year}-${filters.end_year}`, `Drog: ${drugLabel || 'Toate'}`, ''],
+    ];
+
+    for (const r of tdi) {
+        rows.push(['TDI', r.year, `${r.category_age ?? ''} | ${r.treatment_type ?? ''}`, r.total_admissions]);
+    }
+    for (const r of em) {
+        rows.push(['Urgente medicale', r.year, r.category_age ?? '', r.total_cases]);
+    }
+    for (const r of sz) {
+        rows.push(['Confiscari', r.year, r.unit ?? '', r.total]);
+    }
+    for (const r of off) {
+        rows.push(['Infractiuni', r.year, r.category ?? '', r.total]);
+    }
+    for (const r of pv) {
+        rows.push(['Prevenire', r.year, `${r.type ?? ''} | participanti`, r.total_participants]);
+        if (r.total_activities !== null && r.total_activities !== undefined && r.total_activities !== '') {
+            rows.push(['Prevenire', r.year, `${r.type ?? ''} | activitati`, r.total_activities]);
+        }
+    }
+
+    return toCsv(rows);
 }
 
 export function buildHtmlReport({ stats, filters, svgNodes, drugLabel }) {

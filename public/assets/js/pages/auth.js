@@ -1,14 +1,23 @@
-import { apiPost } from '../api.js';
+import { apiGet, apiPost } from '../api.js';
 import { $, setStatus } from '../dom.js';
 import '../nav.js';
 
-function init() {
+async function init() {
+    if (await alreadyLoggedIn()) {
+        location.replace('account.html');
+        return;
+    }
     $('#loginForm').addEventListener('submit', onLogin);
-    $('#registerForm').addEventListener('submit', onRegister);
-    $('#resetForm').addEventListener('submit', onReset);
 }
 
-function statusNode() { return $('#status'); }
+async function alreadyLoggedIn() {
+    try {
+        const res = await apiGet('whoami');
+        return !!res.is_client;
+    } catch {
+        return false;
+    }
+}
 
 function readForm(form) {
     const data = {};
@@ -16,55 +25,27 @@ function readForm(form) {
     return data;
 }
 
-async function submitForm(action, form, successMessage, onSuccess) {
-    const submitter = form.querySelector('button[type="submit"]');
-    submitter.disabled = true;
-    setStatus(statusNode(), 'Se proceseaza...', 'info');
-    try {
-        const data = readForm(form);
-        const res = await apiPost(action, data);
-        setStatus(statusNode(), res.message || successMessage, 'success');
-        onSuccess?.(res, data);
-    } catch (err) {
-        setStatus(statusNode(), err.message, 'error');
-    } finally {
-        submitter.disabled = false;
-    }
-}
-
 async function onLogin(event) {
     event.preventDefault();
-    await submitForm('login_client', event.currentTarget, 'Autentificat.', (res, data) => {
+    const form = event.currentTarget;
+    const submitter = form.querySelector('button[type="submit"]');
+    submitter.disabled = true;
+    setStatus($('#status'), 'Se proceseaza...', 'info');
+    try {
+        const data = readForm(form);
+        const res = await apiPost('login_client', data);
         try {
             localStorage.setItem('client', JSON.stringify({ username: data.username, ts: Date.now() }));
-        } catch { /* localStorage might be blocked, ignore */ }
+        } catch { /* localStorage may be blocked */ }
         if (res?.csrf_token) {
             sessionStorage.setItem('client_csrf_token', res.csrf_token);
         }
-        event.currentTarget.reset();
-    });
-}
-
-async function onRegister(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = readForm(form);
-    if (data.password !== data.confirm_password) {
-        setStatus(statusNode(), 'Parolele introduse nu coincid.', 'error');
-        return;
+        setStatus($('#status'), 'Autentificat. Se incarca pagina principala...', 'success');
+        location.replace('index.html');
+    } catch (err) {
+        setStatus($('#status'), err.message, 'error');
+        submitter.disabled = false;
     }
-    await submitForm('register_client', form, 'Cont creat.', () => form.reset());
-}
-
-async function onReset(event) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = readForm(form);
-    if (data.new_password !== data.confirm_new_password) {
-        setStatus(statusNode(), 'Parolele noi introduse nu coincid.', 'error');
-        return;
-    }
-    await submitForm('reset_password', form, 'Parola schimbata.', () => form.reset());
 }
 
 init();

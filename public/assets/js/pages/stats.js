@@ -8,7 +8,7 @@ import {
 } from '../charts.js';
 import { exportVisualization } from '../export.js';
 import { downloadCsv } from '../csv.js';
-import { buildHtmlReport } from '../report.js';
+import { buildHtmlReport, buildCsvReport } from '../report.js';
 import '../nav.js';
 
 const state = {
@@ -36,6 +36,7 @@ async function init() {
     $('#emergenciesCsv').addEventListener('click', () => onExportCsv('emergencies'));
     $('#preventionCsv').addEventListener('click', () => onExportCsv('prevention'));
     $('#reportHtml').addEventListener('click', onDownloadReport);
+    $('#reportCsv').addEventListener('click', onDownloadCsvReport);
     for (const cb of $$('#correlationSeries input[type="checkbox"]')) {
         cb.addEventListener('change', renderCorrelation);
     }
@@ -118,6 +119,26 @@ function onDownloadReport() {
         const f = currentFilters();
         downloadBlob(blob, `raport-drug-explorer-${f.start_year}-${f.end_year}.html`);
         setStatus($('#status'), 'Raport HTML descarcat.', 'success');
+    } catch (err) {
+        setStatus($('#status'), `Eroare la generarea raportului: ${err.message}`, 'error');
+    }
+}
+
+function onDownloadCsvReport() {
+    if (!state.stats) {
+        setStatus($('#status'), 'Genereaza intai statisticile inainte de export.', 'error');
+        return;
+    }
+    try {
+        const csv = buildCsvReport({
+            stats: state.stats,
+            filters: currentFilters(),
+            drugLabel: currentDrugLabel(),
+        });
+        const blob = new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' });
+        const f = currentFilters();
+        downloadBlob(blob, `raport-drug-explorer-${f.start_year}-${f.end_year}.csv`);
+        setStatus($('#status'), 'Raport CSV descarcat.', 'success');
     } catch (err) {
         setStatus($('#status'), `Eroare la generarea raportului: ${err.message}`, 'error');
     }

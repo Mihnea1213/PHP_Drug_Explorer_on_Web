@@ -34,6 +34,11 @@ async function onLogout(btn) {
 }
 
 export function initNav() {
+    if (clientHint()) {
+        const link = document.querySelector('.site-nav a[href="auth.html"]');
+        if (link) link.href = 'account.html';
+    }
+
     const btn = document.querySelector('#logoutBtn');
     if (!btn) return;
     if (!adminAuthenticated() && !clientHint()) return;
