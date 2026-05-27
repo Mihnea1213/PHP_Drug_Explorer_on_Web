@@ -36,8 +36,15 @@ async function onBuy(event) {
     data.drug_id = Number(data.drug_id);
     data.quantity = Number(data.quantity);
 
+    const token = sessionStorage.getItem('client_csrf_token');
+    if (!token) {
+        setStatus($('#status'), 'Trebuie sa fii logat pentru a plasa o comanda.', 'error');
+        submitter.disabled = false;
+        return;
+    }
+
     try {
-        const res = await apiPost('buy_drug', data);
+        const res = await apiPost('buy_drug', data, { headers: { 'X-CSRF-Token': token } });
         setStatus($('#status'), res.message || 'Comanda plasata.', 'success');
         form.reset();
     } catch (err) {

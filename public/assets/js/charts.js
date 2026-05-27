@@ -7,8 +7,14 @@ export function renderTdiChart(container, rows, options = {}) {
     const innerW = width - margin.left - margin.right;
     const innerH = height - margin.top - margin.bottom;
 
+    // Rows are multi-criterial: per year we receive a Total bucket plus age/sex/regimen breakdowns
+    // that share the same year. Aggregating everything would double-count.
+    const totals = rows.filter(r =>
+        r.category_age === 'Total' &&
+        (r.treatment_type === 'Total' || r.treatment_type == null)
+    );
     const byYear = d3.rollup(
-        rows,
+        totals,
         v => d3.sum(v, d => Number(d.total_admissions) || 0),
         d => Number(d.year)
     );

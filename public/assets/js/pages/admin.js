@@ -1,9 +1,6 @@
-import { apiPost, apiPostJson, apiPostForm } from '../api.js';
+import { apiPost, apiPostForm } from '../api.js';
 import { $, setStatus } from '../dom.js';
 import '../nav.js';
-
-const ADMIN_LOGIN_URL = '../api/admin/login.php';
-const ADMIN_IMPORT_URL = '../api/admin/import_csv.php';
 
 function init() {
     $('#adminLoginForm').addEventListener('submit', onLogin);
@@ -69,7 +66,7 @@ async function onLogin(event) {
     submitter.disabled = true;
     setStatus(statusNode(), 'Se autentifica...', 'info');
     try {
-        const res = await apiPostJson(ADMIN_LOGIN_URL, {
+        const res = await apiPost('admin_login', {
             username: $('#adminUsername').value.trim(),
             password: $('#adminPassword').value,
         });
@@ -132,7 +129,7 @@ async function onImport(event) {
     setStatus(statusNode(), 'Se incarca fisierul si se proceseaza...', 'info');
     try {
         const fd = new FormData(form);
-        const res = await apiPostForm(ADMIN_IMPORT_URL, fd, { headers: csrfHeaders() });
+        const res = await apiPostForm('admin_import', fd, { headers: csrfHeaders() });
         setStatus(statusNode(), res.message || 'Import realizat.', 'success');
         form.reset();
     } catch (err) {

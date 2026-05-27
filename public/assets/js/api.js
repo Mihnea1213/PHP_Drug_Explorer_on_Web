@@ -17,19 +17,8 @@ export async function apiPost(action, body = {}, options = {}) {
     return parseJson(res);
 }
 
-export async function apiPostJson(url, body = {}, options = {}) {
-    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
-    const res = await fetch(url, {
-        method: 'POST',
-        credentials: 'same-origin',
-        headers,
-        body: JSON.stringify(body)
-    });
-    return parseJson(res);
-}
-
-export async function apiPostForm(url, formData, options = {}) {
-    const res = await fetch(url, {
+export async function apiPostForm(action, formData, options = {}) {
+    const res = await fetch(`${ROUTER}?action=${encodeURIComponent(action)}`, {
         method: 'POST',
         credentials: 'same-origin',
         headers: { ...(options.headers || {}) },

@@ -34,10 +34,13 @@ async function submitForm(action, form, successMessage, onSuccess) {
 
 async function onLogin(event) {
     event.preventDefault();
-    await submitForm('login_client', event.currentTarget, 'Autentificat.', (_res, data) => {
+    await submitForm('login_client', event.currentTarget, 'Autentificat.', (res, data) => {
         try {
             localStorage.setItem('client', JSON.stringify({ username: data.username, ts: Date.now() }));
         } catch { /* localStorage might be blocked, ignore */ }
+        if (res?.csrf_token) {
+            sessionStorage.setItem('client_csrf_token', res.csrf_token);
+        }
         event.currentTarget.reset();
     });
 }
