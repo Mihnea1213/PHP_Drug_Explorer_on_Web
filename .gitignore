@@ -11,5 +11,13 @@
 .DS_Store
 Thumbs.db
 
-# Opțional: ignorăm folderul de idei/setări ale VS Code
+# IDE / editor metadata
 .vscode/
+.vs/
+.idea/
+
+# Node tooling (Stylelint)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*

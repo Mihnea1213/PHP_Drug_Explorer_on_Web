@@ -1,0 +1,13 @@
+{
+    "name": "drug-explorer-on-web",
+    "private": true,
+    "version": "0.0.0",
+    "description": "Tooling-only manifest for Stylelint. The app itself ships no Node code.",
+    "scripts": {
+        "lint:css": "stylelint \"public/assets/css/**/*.css\""
+    },
+    "devDependencies": {
+        "stylelint": "^16.0.0",
+        "stylelint-config-standard": "^36.0.0"
+    }
+}

@@ -14,18 +14,22 @@ import '../nav.js';
 const state = {
     svg: { correlation: null, tdi: null, emergencies: null, prevention: null },
     stats: null,
+    appliedDrugId: null,
 };
 
 const CHART_KEYS = ['correlation', 'tdi', 'emergencies', 'prevention'];
 const EXPORT_FORMATS = ['png', 'webp', 'svg'];
+const NUMBER_FMT = new Intl.NumberFormat('ro-RO');
+const fmt = n => (n === null || n === undefined || n === '') ? '' : NUMBER_FMT.format(Number(n) || 0);
 
 async function init() {
     await loadDrugs();
+    restoreFiltersFromHash();
     $('#filterForm').addEventListener('submit', onFilterSubmit);
     for (const key of CHART_KEYS) {
-        for (const fmt of EXPORT_FORMATS) {
-            const btn = $(`#${key}${fmt[0].toUpperCase() + fmt.slice(1)}`);
-            btn?.addEventListener('click', () => onExportImage(key, fmt));
+        for (const format of EXPORT_FORMATS) {
+            const btn = $(`#${key}${format[0].toUpperCase() + format.slice(1)}`);
+            btn?.addEventListener('click', () => onExportImage(key, format));
         }
     }
     $('#tdiCsv').addEventListener('click', () => onExportCsv('tdi'));
@@ -35,7 +39,38 @@ async function init() {
     for (const cb of $$('#correlationSeries input[type="checkbox"]')) {
         cb.addEventListener('change', renderCorrelation);
     }
+    window.addEventListener('hashchange', onHashChange);
     await loadStats();
+}
+
+function restoreFiltersFromHash() {
+    const params = new URLSearchParams(location.hash.replace(/^#/, ''));
+    if (params.has('start')) $('#startYear').value = params.get('start');
+    if (params.has('end')) $('#endYear').value = params.get('end');
+    if (params.has('drug')) $('#drug').value = params.get('drug');
+}
+
+function writeFiltersToHash() {
+    const f = currentFilters();
+    const params = new URLSearchParams();
+    if (f.start_year) params.set('start', f.start_year);
+    if (f.end_year) params.set('end', f.end_year);
+    if (f.drug_id) params.set('drug', f.drug_id);
+    const next = `#${params.toString()}`;
+    if (location.hash !== next) {
+        history.replaceState(null, '', next);
+    }
+}
+
+let suppressHashLoad = false;
+function onHashChange() {
+    if (suppressHashLoad) { suppressHashLoad = false; return; }
+    restoreFiltersFromHash();
+    loadStats();
+}
+
+function enableExports() {
+    for (const btn of $$('[data-needs-data]')) btn.disabled = false;
 }
 
 function visibleCorrelationKeys() {
@@ -47,7 +82,10 @@ function renderCorrelation() {
     state.svg.correlation = renderCorrelationChart(
         $('#correlationChart'),
         state.stats,
-        { visibleKeys: visibleCorrelationKeys() }
+        {
+            visibleKeys: visibleCorrelationKeys(),
+            drugSelected: !!state.appliedDrugId,
+        }
     );
 }
 
@@ -122,15 +160,51 @@ async function loadStats() {
     try {
         const res = await apiGet('get_stats', params);
         state.stats = res.data ?? {};
+        state.appliedDrugId = drugId || null;
         renderCorrelation();
         state.svg.tdi = renderTdiChart($('#tdiChart'), state.stats.consumption_tdi || []);
         state.svg.emergencies = renderEmergenciesStackedBar($('#emergenciesChart'), state.stats.medical_emergencies || []);
         state.svg.prevention = renderPreventionDonut($('#preventionChart'), state.stats.prevention || []);
         renderEmergenciesTable(state.stats.medical_emergencies || []);
+        renderPreventionSummary(state.stats.prevention || []);
+        enableExports();
+        suppressHashLoad = true;
+        writeFiltersToHash();
         setStatus($('#status'), 'Date incarcate cu succes.', 'success');
     } catch (err) {
         setStatus($('#status'), `Eroare la incarcarea datelor: ${err.message}`, 'error');
     }
+}
+
+function renderPreventionSummary(rows) {
+    const container = clear($('#preventionSrTable'));
+    if (!rows.length) return;
+    const totals = new Map();
+    for (const r of rows) {
+        const t = r.type || 'Necategorisit';
+        totals.set(t, (totals.get(t) || 0) + (Number(r.total_participants) || 0));
+    }
+    const grand = Array.from(totals.values()).reduce((a, b) => a + b, 0);
+    if (grand === 0) return;
+    const table = el('table');
+    table.appendChild(el('caption', {}, ['Mix participanti la campanii de prevenire']));
+    table.appendChild(el('thead', {}, [
+        el('tr', {}, [
+            el('th', {}, ['Tip']),
+            el('th', {}, ['Total participanti']),
+            el('th', {}, ['Procent']),
+        ]),
+    ]));
+    const tbody = el('tbody');
+    for (const [type, total] of totals) {
+        tbody.appendChild(el('tr', {}, [
+            el('td', {}, [type]),
+            el('td', {}, [fmt(total)]),
+            el('td', {}, [`${((total / grand) * 100).toFixed(1)}%`]),
+        ]));
+    }
+    table.appendChild(tbody);
+    container.appendChild(table);
 }
 
 function renderEmergenciesTable(rows) {
@@ -152,7 +226,7 @@ function renderEmergenciesTable(rows) {
         tbody.appendChild(el('tr', {}, [
             el('td', {}, [row.year]),
             el('td', {}, [row.category_age ?? '-']),
-            el('td', {}, [row.total_cases]),
+            el('td', {}, [fmt(row.total_cases)]),
         ]));
     }
     table.appendChild(thead);

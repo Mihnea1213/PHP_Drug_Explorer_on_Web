@@ -61,9 +61,9 @@
 
             <h3>Export grafic corelatii</h3>
             <div class="button-row">
-                <button type="button" id="correlationPng" class="btn-secondary" aria-label="Exporta graficul de corelatii ca PNG">PNG</button>
-                <button type="button" id="correlationWebp" class="btn-secondary" aria-label="Exporta graficul de corelatii ca WebP">WebP</button>
-                <button type="button" id="correlationSvg" class="btn-secondary" aria-label="Exporta graficul de corelatii ca SVG">SVG</button>
+                <button type="button" id="correlationPng" class="btn-secondary" aria-label="Exporta graficul de corelatii ca PNG" data-needs-data disabled>PNG</button>
+                <button type="button" id="correlationWebp" class="btn-secondary" aria-label="Exporta graficul de corelatii ca WebP" data-needs-data disabled>WebP</button>
+                <button type="button" id="correlationSvg" class="btn-secondary" aria-label="Exporta graficul de corelatii ca SVG" data-needs-data disabled>SVG</button>
             </div>
         </section>
 
@@ -76,10 +76,10 @@
 
             <h3>Export grafic TDI</h3>
             <div class="button-row">
-                <button type="button" id="tdiPng" class="btn-secondary" aria-label="Exporta graficul TDI ca PNG">PNG</button>
-                <button type="button" id="tdiWebp" class="btn-secondary" aria-label="Exporta graficul TDI ca WebP">WebP</button>
-                <button type="button" id="tdiSvg" class="btn-secondary" aria-label="Exporta graficul TDI ca SVG">SVG</button>
-                <button type="button" id="tdiCsv" class="btn-secondary">CSV (TDI)</button>
+                <button type="button" id="tdiPng" class="btn-secondary" aria-label="Exporta graficul TDI ca PNG" data-needs-data disabled>PNG</button>
+                <button type="button" id="tdiWebp" class="btn-secondary" aria-label="Exporta graficul TDI ca WebP" data-needs-data disabled>WebP</button>
+                <button type="button" id="tdiSvg" class="btn-secondary" aria-label="Exporta graficul TDI ca SVG" data-needs-data disabled>SVG</button>
+                <button type="button" id="tdiCsv" class="btn-secondary" data-needs-data disabled>CSV (TDI)</button>
             </div>
         </section>
 
@@ -92,10 +92,10 @@
 
             <h3>Export grafic urgente</h3>
             <div class="button-row">
-                <button type="button" id="emergenciesPng" class="btn-secondary" aria-label="Exporta graficul de urgente ca PNG">PNG</button>
-                <button type="button" id="emergenciesWebp" class="btn-secondary" aria-label="Exporta graficul de urgente ca WebP">WebP</button>
-                <button type="button" id="emergenciesSvg" class="btn-secondary" aria-label="Exporta graficul de urgente ca SVG">SVG</button>
-                <button type="button" id="emergenciesCsv" class="btn-secondary">CSV (Urgente)</button>
+                <button type="button" id="emergenciesPng" class="btn-secondary" aria-label="Exporta graficul de urgente ca PNG" data-needs-data disabled>PNG</button>
+                <button type="button" id="emergenciesWebp" class="btn-secondary" aria-label="Exporta graficul de urgente ca WebP" data-needs-data disabled>WebP</button>
+                <button type="button" id="emergenciesSvg" class="btn-secondary" aria-label="Exporta graficul de urgente ca SVG" data-needs-data disabled>SVG</button>
+                <button type="button" id="emergenciesCsv" class="btn-secondary" data-needs-data disabled>CSV (Urgente)</button>
             </div>
 
             <hr class="divider">
@@ -108,15 +108,16 @@
             <h2 id="preventionTitle">Campanii de prevenire (mix participanti)</h2>
             <p class="muted">Distributia participantilor dupa tipul activitatii de prevenire, agregata pe perioada selectata.</p>
             <div id="preventionChart" class="chart-container" aria-live="polite"></div>
+            <div id="preventionSrTable" class="sr-only" role="region" aria-label="Tabel sumar pentru graficul de prevenire"></div>
 
             <hr class="divider">
 
             <h3>Export grafic prevenire</h3>
             <div class="button-row">
-                <button type="button" id="preventionPng" class="btn-secondary" aria-label="Exporta graficul de prevenire ca PNG">PNG</button>
-                <button type="button" id="preventionWebp" class="btn-secondary" aria-label="Exporta graficul de prevenire ca WebP">WebP</button>
-                <button type="button" id="preventionSvg" class="btn-secondary" aria-label="Exporta graficul de prevenire ca SVG">SVG</button>
-                <button type="button" id="preventionCsv" class="btn-secondary">CSV (Prevenire)</button>
+                <button type="button" id="preventionPng" class="btn-secondary" aria-label="Exporta graficul de prevenire ca PNG" data-needs-data disabled>PNG</button>
+                <button type="button" id="preventionWebp" class="btn-secondary" aria-label="Exporta graficul de prevenire ca WebP" data-needs-data disabled>WebP</button>
+                <button type="button" id="preventionSvg" class="btn-secondary" aria-label="Exporta graficul de prevenire ca SVG" data-needs-data disabled>SVG</button>
+                <button type="button" id="preventionCsv" class="btn-secondary" data-needs-data disabled>CSV (Prevenire)</button>
             </div>
         </section>
 
@@ -124,12 +125,15 @@
             <h2 id="reportTitle">Raport complet</h2>
             <p class="muted">Descarca un raport HTML auto-continut cu toate seturile de date si graficele curente.</p>
             <div class="button-row">
-                <button type="button" id="reportHtml">Descarca raport HTML</button>
+                <button type="button" id="reportHtml" data-needs-data disabled>Descarca raport HTML</button>
             </div>
         </section>
     </main>
 
-    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"
+            integrity="sha384-CjloA8y00+1SDAUkjs099PVfnY2KmDC2BZnws9kh8D/lX1s46w6EPhpXdqMfjK6i"
+            crossorigin="anonymous"
+            referrerpolicy="no-referrer"></script>
     <script type="module" src="assets/js/pages/stats.js"></script>
 </body>
 </html>

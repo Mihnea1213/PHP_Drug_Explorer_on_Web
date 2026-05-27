@@ -1,5 +1,11 @@
 import { clear } from './dom.js';
 
+// Wong palette — widely cited as deuteranopia/protanopia/tritanopia safe.
+const CB_PALETTE = ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9', '#F0E442'];
+
+const NUMBER_FMT = new Intl.NumberFormat('ro-RO');
+const fmt = n => NUMBER_FMT.format(Number(n) || 0);
+
 export function renderTdiChart(container, rows, options = {}) {
     const width = options.width ?? 880;
     const height = options.height ?? 420;
@@ -94,7 +100,7 @@ export function renderTdiChart(container, rows, options = {}) {
         g.append('path')
             .datum(series)
             .attr('fill', 'none')
-            .attr('stroke', '#2563eb')
+            .attr('stroke', '#0072B2')
             .attr('stroke-width', 2.5)
             .attr('d', line);
     }
@@ -106,9 +112,9 @@ export function renderTdiChart(container, rows, options = {}) {
         .attr('cx', d => x(d.year))
         .attr('cy', d => y(d.total))
         .attr('r', 5)
-        .attr('fill', '#2563eb')
+        .attr('fill', '#0072B2')
         .append('title')
-            .text(d => `${d.year}: ${d.total}`);
+            .text(d => `${d.year}: ${fmt(d.total)}`);
 
     const node = svg.node();
     container.appendChild(node);
@@ -174,8 +180,7 @@ export function renderEmergenciesStackedBar(container, rows, options = {}) {
     const yMax = d3.max(stacked, layer => d3.max(layer, d => d[1])) || 1;
     const y = d3.scaleLinear().domain([0, yMax]).nice().range([innerH, 0]);
 
-    const palette = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6', '#0ea5e9'];
-    const color = d3.scaleOrdinal().domain(categories).range(palette);
+    const color = d3.scaleOrdinal().domain(categories).range(CB_PALETTE);
 
     g.append('g')
         .attr('transform', `translate(0,${innerH})`)
@@ -212,7 +217,7 @@ export function renderEmergenciesStackedBar(container, rows, options = {}) {
         .attr('height', d => Math.max(0, y(d[0]) - y(d[1])))
         .attr('width', x.bandwidth())
         .append('title')
-            .text(d => `${d.data.year} · ${d.key}: ${d[1] - d[0]}`);
+            .text(d => `${d.data.year} · ${d.key}: ${fmt(d[1] - d[0])}`);
 
     const legend = svg.append('g')
         .attr('transform', `translate(${width - margin.right + 12}, ${margin.top})`)
@@ -269,8 +274,7 @@ export function renderPreventionDonut(container, rows, options = {}) {
         return node;
     }
 
-    const palette = ['#2563eb', '#f59e0b', '#10b981', '#ef4444', '#8b5cf6'];
-    const color = d3.scaleOrdinal().domain(slices.map(s => s.type)).range(palette);
+    const color = d3.scaleOrdinal().domain(slices.map(s => s.type)).range(CB_PALETTE);
     const pie = d3.pie().value(d => d.total).sort(null);
     const arc = d3.arc().innerRadius(innerRadius).outerRadius(radius);
 
@@ -285,7 +289,7 @@ export function renderPreventionDonut(container, rows, options = {}) {
         .attr('stroke', '#ffffff')
         .attr('stroke-width', 2)
         .append('title')
-            .text(d => `${d.data.type}: ${d.data.total} (${((d.data.total / grandTotal) * 100).toFixed(1)}%)`);
+            .text(d => `${d.data.type}: ${fmt(d.data.total)} (${((d.data.total / grandTotal) * 100).toFixed(1)}%)`);
 
     center.append('text')
         .attr('text-anchor', 'middle')
@@ -301,7 +305,7 @@ export function renderPreventionDonut(container, rows, options = {}) {
         .style('font-size', '20px')
         .style('font-weight', '600')
         .attr('fill', '#1a2332')
-        .text(grandTotal.toLocaleString('ro-RO'));
+        .text(fmt(grandTotal));
 
     const legend = svg.append('g')
         .attr('transform', `translate(${width - 220}, ${(height - slices.length * 22) / 2})`)
@@ -321,11 +325,11 @@ export function renderPreventionDonut(container, rows, options = {}) {
 }
 
 const CORRELATION_SERIES = [
-    { key: 'tdi', label: 'Admiteri TDI', color: '#2563eb' },
-    { key: 'emergencies', label: 'Urgente medicale', color: '#ef4444' },
-    { key: 'seizures', label: 'Confiscari', color: '#10b981' },
-    { key: 'offences', label: 'Infractiuni', color: '#f59e0b' },
-    { key: 'prevention', label: 'Participanti prevenire', color: '#8b5cf6' },
+    { key: 'tdi', label: 'Admiteri TDI', color: '#0072B2', drugFilterable: true },
+    { key: 'emergencies', label: 'Urgente medicale', color: '#D55E00', drugFilterable: true },
+    { key: 'seizures', label: 'Confiscari', color: '#009E73', drugFilterable: true },
+    { key: 'offences', label: 'Infractiuni', color: '#E69F00', drugFilterable: false },
+    { key: 'prevention', label: 'Participanti prevenire', color: '#CC79A7', drugFilterable: false },
 ];
 
 function aggregateSeries(stats) {
@@ -359,6 +363,7 @@ export function renderCorrelationChart(container, stats, options = {}) {
     const innerW = width - margin.left - margin.right;
     const innerH = height - margin.top - margin.bottom;
     const visibleKeys = new Set(options.visibleKeys ?? CORRELATION_SERIES.map(s => s.key));
+    const drugSelected = !!options.drugSelected;
 
     const aggregated = aggregateSeries(stats);
     const series = CORRELATION_SERIES
@@ -461,7 +466,7 @@ export function renderCorrelationChart(container, stats, options = {}) {
             .attr('r', 4)
             .attr('fill', s.color)
             .append('title')
-                .text(d => `${s.label} · ${d.year}: ${d.value} (${d.normalized.toFixed(1)}% din varf ${s.peak})`);
+                .text(d => `${s.label} · ${d.year}: ${fmt(d.value)} (${d.normalized.toFixed(1)}% din varf ${fmt(s.peak)})`);
     }
 
     const legend = svg.append('g')
@@ -469,14 +474,31 @@ export function renderCorrelationChart(container, stats, options = {}) {
         .style('font-family', 'system-ui, sans-serif')
         .style('font-size', '12px');
     series.forEach((s, i) => {
+        const dimmed = drugSelected && !s.drugFilterable;
         const row = legend.append('g').attr('transform', `translate(0, ${i * 22})`);
         row.append('line')
             .attr('x1', 0).attr('x2', 18)
             .attr('y1', 7).attr('y2', 7)
-            .attr('stroke', s.color).attr('stroke-width', 2);
-        row.append('circle').attr('cx', 9).attr('cy', 7).attr('r', 3).attr('fill', s.color);
-        row.append('text').attr('x', 24).attr('y', 11).attr('fill', '#333').text(s.label);
+            .attr('stroke', s.color).attr('stroke-width', 2)
+            .attr('opacity', dimmed ? 0.5 : 1);
+        row.append('circle').attr('cx', 9).attr('cy', 7).attr('r', 3)
+            .attr('fill', s.color)
+            .attr('opacity', dimmed ? 0.5 : 1);
+        const label = row.append('text').attr('x', 24).attr('y', 11).attr('fill', dimmed ? '#888' : '#333')
+            .text(s.label + (dimmed ? ' *' : ''));
+        if (dimmed) {
+            label.style('text-decoration', 'line-through');
+        }
     });
+    if (drugSelected && series.some(s => !s.drugFilterable)) {
+        svg.append('text')
+            .attr('x', width - margin.right + 12)
+            .attr('y', height - 16)
+            .style('font-family', 'system-ui, sans-serif')
+            .style('font-size', '11px')
+            .attr('fill', '#5c6b80')
+            .text('* nu se filtreaza dupa drog');
+    }
 
     const node = svg.node();
     container.appendChild(node);
