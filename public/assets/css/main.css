@@ -218,6 +218,38 @@ th { font-weight: 600; color: var(--text-muted); background: var(--surface-alt);
     gap: 24px;
 }
 
+.series-toggles {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 12px 12px;
+    margin: 0 0 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 18px;
+}
+
+.series-toggles legend {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 500;
+    padding: 0 6px;
+}
+
+.series-toggles label {
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 400;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+}
+
+.series-toggles input[type="checkbox"] {
+    margin: 0;
+    cursor: pointer;
+}
+
 @media (max-width: 640px) {
     main { padding: 16px; }
     .card { padding: 16px; }

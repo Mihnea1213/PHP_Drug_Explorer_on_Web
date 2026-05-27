@@ -319,3 +319,168 @@ export function renderPreventionDonut(container, rows, options = {}) {
     container.appendChild(node);
     return node;
 }
+
+const CORRELATION_SERIES = [
+    { key: 'tdi', label: 'Admiteri TDI', color: '#2563eb' },
+    { key: 'emergencies', label: 'Urgente medicale', color: '#ef4444' },
+    { key: 'seizures', label: 'Confiscari', color: '#10b981' },
+    { key: 'offences', label: 'Infractiuni', color: '#f59e0b' },
+    { key: 'prevention', label: 'Participanti prevenire', color: '#8b5cf6' },
+];
+
+function aggregateSeries(stats) {
+    const sumByYear = (rows, valueKey, predicate = () => true) => {
+        const map = new Map();
+        for (const row of rows) {
+            if (!predicate(row)) continue;
+            const year = Number(row.year);
+            if (!Number.isFinite(year)) continue;
+            map.set(year, (map.get(year) || 0) + (Number(row[valueKey]) || 0));
+        }
+        return Array.from(map, ([year, value]) => ({ year, value }))
+            .sort((a, b) => a.year - b.year);
+    };
+
+    return {
+        tdi: sumByYear(stats.consumption_tdi || [], 'total_admissions',
+            r => r.category_age === 'Total' && (r.treatment_type === 'Total' || r.treatment_type == null)),
+        emergencies: sumByYear(stats.medical_emergencies || [], 'total_cases',
+            r => r.category_age === 'Total'),
+        seizures: sumByYear(stats.seizures || [], 'total'),
+        offences: sumByYear(stats.offences || [], 'total'),
+        prevention: sumByYear(stats.prevention || [], 'total_participants'),
+    };
+}
+
+export function renderCorrelationChart(container, stats, options = {}) {
+    const width = options.width ?? 880;
+    const height = options.height ?? 460;
+    const margin = { top: 30, right: 200, bottom: 60, left: 70 };
+    const innerW = width - margin.left - margin.right;
+    const innerH = height - margin.top - margin.bottom;
+    const visibleKeys = new Set(options.visibleKeys ?? CORRELATION_SERIES.map(s => s.key));
+
+    const aggregated = aggregateSeries(stats);
+    const series = CORRELATION_SERIES
+        .filter(s => visibleKeys.has(s.key))
+        .map(s => {
+            const points = aggregated[s.key];
+            const peak = d3.max(points, p => p.value) || 0;
+            return {
+                ...s,
+                points: points.map(p => ({
+                    year: p.year,
+                    value: p.value,
+                    normalized: peak > 0 ? (p.value / peak) * 100 : 0,
+                })),
+                peak,
+            };
+        })
+        .filter(s => s.points.length > 0);
+
+    clear(container);
+
+    const svg = d3.create('svg')
+        .attr('viewBox', `0 0 ${width} ${height}`)
+        .attr('width', '100%')
+        .attr('height', height)
+        .attr('preserveAspectRatio', 'xMidYMid meet')
+        .attr('xmlns', 'http://www.w3.org/2000/svg')
+        .attr('role', 'img')
+        .attr('aria-label', 'Grafic corelatii multi-criteriale normalizate');
+
+    svg.append('rect').attr('width', width).attr('height', height).attr('fill', '#ffffff');
+
+    if (series.length === 0) {
+        svg.append('text')
+            .attr('x', width / 2).attr('y', height / 2)
+            .attr('text-anchor', 'middle').attr('fill', '#555')
+            .style('font-family', 'system-ui, sans-serif')
+            .text('Selecteaza cel putin o serie cu date pentru a vizualiza corelatii.');
+        const node = svg.node();
+        container.appendChild(node);
+        return node;
+    }
+
+    const allYears = Array.from(new Set(series.flatMap(s => s.points.map(p => p.year))))
+        .sort((a, b) => a - b);
+
+    const g = svg.append('g').attr('transform', `translate(${margin.left},${margin.top})`);
+
+    const xDomain = d3.extent(allYears);
+    const x = (xDomain[0] === xDomain[1])
+        ? d3.scalePoint().domain([xDomain[0]]).range([0, innerW]).padding(0.5)
+        : d3.scaleLinear().domain(xDomain).range([0, innerW]);
+    const y = d3.scaleLinear().domain([0, 100]).range([innerH, 0]);
+
+    const xAxis = (x.ticks)
+        ? d3.axisBottom(x).ticks(Math.min(allYears.length, 10)).tickFormat(d3.format('d'))
+        : d3.axisBottom(x);
+
+    g.append('g')
+        .attr('transform', `translate(0,${innerH})`)
+        .call(xAxis)
+        .selectAll('text').style('font-family', 'system-ui, sans-serif');
+
+    g.append('g')
+        .call(d3.axisLeft(y).tickFormat(d => `${d}%`))
+        .selectAll('text').style('font-family', 'system-ui, sans-serif');
+
+    g.append('text')
+        .attr('x', innerW / 2).attr('y', innerH + 45)
+        .attr('text-anchor', 'middle').attr('fill', '#333')
+        .style('font-family', 'system-ui, sans-serif')
+        .text('An');
+
+    g.append('text')
+        .attr('transform', 'rotate(-90)')
+        .attr('x', -innerH / 2).attr('y', -52)
+        .attr('text-anchor', 'middle').attr('fill', '#333')
+        .style('font-family', 'system-ui, sans-serif')
+        .text('% din varful seriei');
+
+    const line = d3.line()
+        .x(d => x(d.year))
+        .y(d => y(d.normalized));
+
+    for (const s of series) {
+        if (s.points.length >= 2) {
+            g.append('path')
+                .datum(s.points)
+                .attr('fill', 'none')
+                .attr('stroke', s.color)
+                .attr('stroke-width', 2)
+                .attr('d', line);
+        }
+        g.selectAll(`circle.s-${s.key}`)
+            .data(s.points)
+            .enter().append('circle')
+            .attr('class', `s-${s.key}`)
+            .attr('cx', d => x(d.year))
+            .attr('cy', d => y(d.normalized))
+            .attr('r', 4)
+            .attr('fill', s.color)
+            .append('title')
+                .text(d => `${s.label} · ${d.year}: ${d.value} (${d.normalized.toFixed(1)}% din varf ${s.peak})`);
+    }
+
+    const legend = svg.append('g')
+        .attr('transform', `translate(${width - margin.right + 12}, ${margin.top})`)
+        .style('font-family', 'system-ui, sans-serif')
+        .style('font-size', '12px');
+    series.forEach((s, i) => {
+        const row = legend.append('g').attr('transform', `translate(0, ${i * 22})`);
+        row.append('line')
+            .attr('x1', 0).attr('x2', 18)
+            .attr('y1', 7).attr('y2', 7)
+            .attr('stroke', s.color).attr('stroke-width', 2);
+        row.append('circle').attr('cx', 9).attr('cy', 7).attr('r', 3).attr('fill', s.color);
+        row.append('text').attr('x', 24).attr('y', 11).attr('fill', '#333').text(s.label);
+    });
+
+    const node = svg.node();
+    container.appendChild(node);
+    return node;
+}
+
+export { CORRELATION_SERIES };

@@ -44,6 +44,30 @@
             <p id="status" class="status" hidden></p>
         </section>
 
+        <section class="card" aria-labelledby="correlationTitle">
+            <h2 id="correlationTitle">Corelatii multi-criteriale</h2>
+            <p class="muted">Toate seriile sunt normalizate la 0–100% din varful propriu, pentru comparare directa pe aceeasi axa.</p>
+            <p class="muted"><strong>Nota:</strong> seriile <em>Infractiuni</em> si <em>Participanti prevenire</em> nu se filtreaza dupa drog (datele backend nu sunt asociate unui drog specific).</p>
+            <fieldset id="correlationSeries" class="series-toggles">
+                <legend>Serii afisate</legend>
+                <label><input type="checkbox" value="tdi" checked> Admiteri TDI</label>
+                <label><input type="checkbox" value="emergencies" checked> Urgente medicale</label>
+                <label><input type="checkbox" value="seizures" checked> Confiscari</label>
+                <label><input type="checkbox" value="offences" checked> Infractiuni</label>
+                <label><input type="checkbox" value="prevention" checked> Participanti prevenire</label>
+            </fieldset>
+            <div id="correlationChart" class="chart-container" aria-live="polite"></div>
+
+            <hr class="divider">
+
+            <h3>Export grafic corelatii</h3>
+            <div class="button-row">
+                <button type="button" id="correlationPng" class="btn-secondary">PNG</button>
+                <button type="button" id="correlationWebp" class="btn-secondary">WebP</button>
+                <button type="button" id="correlationSvg" class="btn-secondary">SVG</button>
+            </div>
+        </section>
+
         <section class="card" aria-labelledby="tdiTitle">
             <h2 id="tdiTitle">Admiteri la tratament (TDI)</h2>
             <p class="muted">Linie temporala: total admiteri la tratament agregat pe an, in functie de filtrele selectate.</p>
@@ -94,6 +118,14 @@
                 <button type="button" id="preventionWebp" class="btn-secondary">WebP</button>
                 <button type="button" id="preventionSvg" class="btn-secondary">SVG</button>
                 <button type="button" id="preventionCsv" class="btn-secondary">CSV (Prevenire)</button>
+            </div>
+        </section>
+
+        <section class="card" aria-labelledby="reportTitle">
+            <h2 id="reportTitle">Raport complet</h2>
+            <p class="muted">Descarca un raport HTML auto-continut cu toate seturile de date si graficele curente.</p>
+            <div class="button-row">
+                <button type="button" id="reportHtml">Descarca raport HTML</button>
             </div>
         </section>
     </main>

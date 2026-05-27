@@ -1,16 +1,22 @@
 import { apiGet } from '../api.js';
-import { $, clear, el, setStatus } from '../dom.js';
-import { renderTdiChart, renderEmergenciesStackedBar, renderPreventionDonut } from '../charts.js';
+import { $, $$, clear, el, setStatus, downloadBlob } from '../dom.js';
+import {
+    renderTdiChart,
+    renderEmergenciesStackedBar,
+    renderPreventionDonut,
+    renderCorrelationChart,
+} from '../charts.js';
 import { exportVisualization } from '../export.js';
 import { downloadCsv } from '../csv.js';
+import { buildHtmlReport } from '../report.js';
 import '../nav.js';
 
 const state = {
-    svg: { tdi: null, emergencies: null, prevention: null },
+    svg: { correlation: null, tdi: null, emergencies: null, prevention: null },
     stats: null,
 };
 
-const CHART_KEYS = ['tdi', 'emergencies', 'prevention'];
+const CHART_KEYS = ['correlation', 'tdi', 'emergencies', 'prevention'];
 const EXPORT_FORMATS = ['png', 'webp', 'svg'];
 
 async function init() {
@@ -25,7 +31,58 @@ async function init() {
     $('#tdiCsv').addEventListener('click', () => onExportCsv('tdi'));
     $('#emergenciesCsv').addEventListener('click', () => onExportCsv('emergencies'));
     $('#preventionCsv').addEventListener('click', () => onExportCsv('prevention'));
+    $('#reportHtml').addEventListener('click', onDownloadReport);
+    for (const cb of $$('#correlationSeries input[type="checkbox"]')) {
+        cb.addEventListener('change', renderCorrelation);
+    }
     await loadStats();
+}
+
+function visibleCorrelationKeys() {
+    return $$('#correlationSeries input[type="checkbox"]:checked').map(cb => cb.value);
+}
+
+function renderCorrelation() {
+    if (!state.stats) return;
+    state.svg.correlation = renderCorrelationChart(
+        $('#correlationChart'),
+        state.stats,
+        { visibleKeys: visibleCorrelationKeys() }
+    );
+}
+
+function currentFilters() {
+    return {
+        start_year: $('#startYear').value,
+        end_year: $('#endYear').value,
+        drug_id: $('#drug').value || null,
+    };
+}
+
+function currentDrugLabel() {
+    const select = $('#drug');
+    return select.value ? select.options[select.selectedIndex]?.textContent : 'Toate';
+}
+
+function onDownloadReport() {
+    if (!state.stats) {
+        setStatus($('#status'), 'Genereaza intai statisticile inainte de export.', 'error');
+        return;
+    }
+    try {
+        const html = buildHtmlReport({
+            stats: state.stats,
+            filters: currentFilters(),
+            svgNodes: state.svg,
+            drugLabel: currentDrugLabel(),
+        });
+        const blob = new Blob(['﻿', html], { type: 'text/html;charset=utf-8' });
+        const f = currentFilters();
+        downloadBlob(blob, `raport-drug-explorer-${f.start_year}-${f.end_year}.html`);
+        setStatus($('#status'), 'Raport HTML descarcat.', 'success');
+    } catch (err) {
+        setStatus($('#status'), `Eroare la generarea raportului: ${err.message}`, 'error');
+    }
 }
 
 async function loadDrugs() {
@@ -65,6 +122,7 @@ async function loadStats() {
     try {
         const res = await apiGet('get_stats', params);
         state.stats = res.data ?? {};
+        renderCorrelation();
         state.svg.tdi = renderTdiChart($('#tdiChart'), state.stats.consumption_tdi || []);
         state.svg.emergencies = renderEmergenciesStackedBar($('#emergenciesChart'), state.stats.medical_emergencies || []);
         state.svg.prevention = renderPreventionDonut($('#preventionChart'), state.stats.prevention || []);
