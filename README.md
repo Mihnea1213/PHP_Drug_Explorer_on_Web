@@ -28,8 +28,7 @@ offences, and prevention campaigns over user-selected year ranges.
 docker compose up -d
 # one-time DB bootstrap
 docker compose exec app php /var/www/html/core/setup.php
-# optional sample data
-docker compose exec app php /var/www/html/core/seed_sample.php
+# if you want to test the statistics, you need to populate the database alone through the admin panel!
 ```
 
 Then open <http://localhost:8081/public/index.html>.
@@ -69,7 +68,6 @@ config/
   Database.php   PDO singleton for SQLite
 core/
   setup.php      Schema bootstrap
-  seed_sample.php  Deterministic sample data
 data/
   schema.sql     Table definitions
   dew_database.db SQLite file (gitignored)
