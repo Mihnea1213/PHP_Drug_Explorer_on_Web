@@ -8,7 +8,6 @@ class ClientController {
         $this->clientRepo = new ClientRepository();
     }
 
-    //Validez cerinte minime de securitate
     private function validatePasswordComplexity(string $password, string $confirmPassword) {
         if ($password !== $confirmPassword) {
             throw new Exception("Parolele introduse nu coincid.");
@@ -123,7 +122,11 @@ class ClientController {
             $_SESSION['client_username'] = $client['username'];
             $_SESSION['client_csrf_token'] = bin2hex(random_bytes(32));
 
-            echo json_encode(["status" => "success", "message" => "Autentificare cu succes ca si client!"]);
+            echo json_encode([
+                "status" => "success", 
+                "message" => "Autentificare cu succes ca si client!",
+                "csrf_token" => $_SESSION['client_csrf_token']
+            ]);
         } else {
             http_response_code(401);
             echo json_encode(["status" => "error", "message" => "Username sau parola incorecta."]);
@@ -133,11 +136,18 @@ class ClientController {
     public function logout() {
         if (session_status() === PHP_SESSION_NONE) { session_start(); }
         unset($_SESSION['is_client']);
-        unset($_SESSION['client_id']);
-        unset($_SESSION['client_csrf_token']);
-        
-        session_destroy();
+        unset($_SESSION['is_client'], $_SESSION['client_id'], $_SESSION['client_username'], $_SESSION['client_csrf_token']);
         echo json_encode(["status" => "success", "message" => "Client deconectat."]);
+    }
+
+    public function whoami() {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        echo json_encode([
+            "status" => "success",
+            "is_client" => $_SESSION['is_client'] ?? false,
+            "client_username" => $_SESSION['client_username'] ?? null,
+            "is_admin" => $_SESSION['is_admin'] ?? false
+        ]);
     }
 }
 ?>

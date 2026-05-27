@@ -17,10 +17,60 @@ switch ($action) {
         $controller->getFilters();
         break;
 
+    case 'export_stats':
+        require_once '../app/Controllers/StatsController.php';
+        $controller = new StatsController();
+        $controller->exportReport();
+        break;
+
     case 'buy_drug':
         require_once '../app/Controllers/StoreController.php';
         $controller = new StoreController();
         $controller->buyDrug();
+        break;
+
+    // --- RUTE CLIENT ---
+    case 'register_client':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->registerClient();
+        break;
+
+    case 'login_client':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->loginClient();
+        break;
+
+    case 'reset_password':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->resetPassword();
+        break;
+
+    case 'client_logout':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->logout();
+        break;
+        
+    case 'whoami':
+        require_once '../app/Controllers/ClientController.php';
+        $controller = new ClientController();
+        $controller->whoami();
+        break;
+
+    // --- RUTE ADMIN ---
+    case 'admin_login':
+        require_once '../app/Controllers/AdminController.php';
+        $controller = new AdminController();
+        $controller->loginAdmin();
+        break;
+        
+    case 'admin_import':
+        require_once '../app/Controllers/AdminController.php';
+        $controller = new AdminController();
+        $controller->importCsv();
         break;
 
     case 'delete_year':
@@ -35,30 +85,6 @@ switch ($action) {
         $controller->nukeAllData();
         break;
 
-    case 'register_client':
-        require_once '../app/Controllers/ClientController.php';
-        $controller = new ClientController();
-        $controller->registerClient();
-        break;
-
-    case 'reset_password':
-        require_once '../app/Controllers/ClientController.php';
-        $controller = new ClientController();
-        $controller->resetPassword();
-        break;
-
-    case 'login_client':
-        require_once '../app/Controllers/ClientController.php';
-        $controller = new ClientController();
-        $controller->loginClient();
-        break;
-
-    case 'export_stats':
-        require_once '../app/Controllers/StatsController.php';
-        $controller = new StatsController();
-        $controller->exportReport();
-        break;
-
     case 'setup_admin':
         require_once '../app/Controllers/AdminController.php';
         $controller = new AdminController();
@@ -68,12 +94,6 @@ switch ($action) {
     case 'admin_logout':
         require_once '../app/Controllers/AdminController.php';
         $controller = new AdminController();
-        $controller->logout();
-        break;
-
-    case 'client_logout':
-        require_once '../app/Controllers/ClientController.php';
-        $controller = new ClientController();
         $controller->logout();
         break;
 
