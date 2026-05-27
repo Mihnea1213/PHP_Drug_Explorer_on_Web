@@ -44,27 +44,57 @@
             <p id="status" class="status" hidden></p>
         </section>
 
-        <section class="card" aria-labelledby="chartTitle">
-            <h2 id="chartTitle">Admiteri la tratament (TDI)</h2>
-            <p class="muted">Numarul total de admiteri la tratament agregat pe an, in functie de filtrele selectate.</p>
-            <div id="chartContainer" class="chart-container" aria-live="polite"></div>
+        <section class="card" aria-labelledby="tdiTitle">
+            <h2 id="tdiTitle">Admiteri la tratament (TDI)</h2>
+            <p class="muted">Linie temporala: total admiteri la tratament agregat pe an, in functie de filtrele selectate.</p>
+            <div id="tdiChart" class="chart-container" aria-live="polite"></div>
 
             <hr class="divider">
 
-            <h3>Export</h3>
+            <h3>Export grafic TDI</h3>
             <div class="button-row">
-                <button type="button" id="exportPng" class="btn-secondary">PNG</button>
-                <button type="button" id="exportWebp" class="btn-secondary">WebP</button>
-                <button type="button" id="exportSvg" class="btn-secondary">SVG</button>
-                <button type="button" id="exportCsv" class="btn-secondary">CSV (TDI)</button>
-                <button type="button" id="exportCsvEmergencies" class="btn-secondary">CSV (Urgente)</button>
+                <button type="button" id="tdiPng" class="btn-secondary">PNG</button>
+                <button type="button" id="tdiWebp" class="btn-secondary">WebP</button>
+                <button type="button" id="tdiSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="tdiCsv" class="btn-secondary">CSV (TDI)</button>
             </div>
         </section>
 
         <section class="card" aria-labelledby="emergenciesTitle">
-            <h2 id="emergenciesTitle">Urgente medicale (cazuri)</h2>
-            <p class="muted">Tabel rezumat al cazurilor pe an si categorie de varsta.</p>
+            <h2 id="emergenciesTitle">Urgente medicale (cazuri pe categorie de varsta)</h2>
+            <p class="muted">Bare stivuite: cazuri pe an, defalcate pe categoriile de varsta raportate.</p>
+            <div id="emergenciesChart" class="chart-container" aria-live="polite"></div>
+
+            <hr class="divider">
+
+            <h3>Export grafic urgente</h3>
+            <div class="button-row">
+                <button type="button" id="emergenciesPng" class="btn-secondary">PNG</button>
+                <button type="button" id="emergenciesWebp" class="btn-secondary">WebP</button>
+                <button type="button" id="emergenciesSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="emergenciesCsv" class="btn-secondary">CSV (Urgente)</button>
+            </div>
+
+            <hr class="divider">
+
+            <h3>Tabel rezumat</h3>
             <div id="emergenciesTable"></div>
+        </section>
+
+        <section class="card" aria-labelledby="preventionTitle">
+            <h2 id="preventionTitle">Campanii de prevenire (mix participanti)</h2>
+            <p class="muted">Distributia participantilor dupa tipul activitatii de prevenire, agregata pe perioada selectata.</p>
+            <div id="preventionChart" class="chart-container" aria-live="polite"></div>
+
+            <hr class="divider">
+
+            <h3>Export grafic prevenire</h3>
+            <div class="button-row">
+                <button type="button" id="preventionPng" class="btn-secondary">PNG</button>
+                <button type="button" id="preventionWebp" class="btn-secondary">WebP</button>
+                <button type="button" id="preventionSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="preventionCsv" class="btn-secondary">CSV (Prevenire)</button>
+            </div>
         </section>
     </main>
 

@@ -1,23 +1,30 @@
 import { apiGet } from '../api.js';
 import { $, clear, el, setStatus } from '../dom.js';
-import { renderTdiChart } from '../charts.js';
+import { renderTdiChart, renderEmergenciesStackedBar, renderPreventionDonut } from '../charts.js';
 import { exportVisualization } from '../export.js';
 import { downloadCsv } from '../csv.js';
 import '../nav.js';
 
 const state = {
-    chartSvg: null,
+    svg: { tdi: null, emergencies: null, prevention: null },
     stats: null,
 };
+
+const CHART_KEYS = ['tdi', 'emergencies', 'prevention'];
+const EXPORT_FORMATS = ['png', 'webp', 'svg'];
 
 async function init() {
     await loadDrugs();
     $('#filterForm').addEventListener('submit', onFilterSubmit);
-    $('#exportPng').addEventListener('click', () => onExportImage('png'));
-    $('#exportWebp').addEventListener('click', () => onExportImage('webp'));
-    $('#exportSvg').addEventListener('click', () => onExportImage('svg'));
-    $('#exportCsv').addEventListener('click', () => onExportCsv('tdi'));
-    $('#exportCsvEmergencies').addEventListener('click', () => onExportCsv('emergencies'));
+    for (const key of CHART_KEYS) {
+        for (const fmt of EXPORT_FORMATS) {
+            const btn = $(`#${key}${fmt[0].toUpperCase() + fmt.slice(1)}`);
+            btn?.addEventListener('click', () => onExportImage(key, fmt));
+        }
+    }
+    $('#tdiCsv').addEventListener('click', () => onExportCsv('tdi'));
+    $('#emergenciesCsv').addEventListener('click', () => onExportCsv('emergencies'));
+    $('#preventionCsv').addEventListener('click', () => onExportCsv('prevention'));
     await loadStats();
 }
 
@@ -57,8 +64,10 @@ async function loadStats() {
     setStatus($('#status'), 'Se incarca datele...', 'info');
     try {
         const res = await apiGet('get_stats', params);
-        state.stats = res.data ?? { consumption_tdi: [], medical_emergencies: [] };
-        state.chartSvg = renderTdiChart($('#chartContainer'), state.stats.consumption_tdi || []);
+        state.stats = res.data ?? {};
+        state.svg.tdi = renderTdiChart($('#tdiChart'), state.stats.consumption_tdi || []);
+        state.svg.emergencies = renderEmergenciesStackedBar($('#emergenciesChart'), state.stats.medical_emergencies || []);
+        state.svg.prevention = renderPreventionDonut($('#preventionChart'), state.stats.prevention || []);
         renderEmergenciesTable(state.stats.medical_emergencies || []);
         setStatus($('#status'), 'Date incarcate cu succes.', 'success');
     } catch (err) {
@@ -93,13 +102,14 @@ function renderEmergenciesTable(rows) {
     container.appendChild(table);
 }
 
-async function onExportImage(format) {
-    if (!state.chartSvg) {
+async function onExportImage(key, format) {
+    const svg = state.svg[key];
+    if (!svg) {
         setStatus($('#status'), 'Nu exista un grafic generat.', 'error');
         return;
     }
     try {
-        await exportVisualization(state.chartSvg, format, `tdi-stats.${format}`);
+        await exportVisualization(svg, format, `${key}-stats.${format}`);
     } catch (err) {
         setStatus($('#status'), `Eroare la export: ${err.message}`, 'error');
     }
@@ -117,13 +127,24 @@ function onExportCsv(kind) {
             ...tdi.map(d => [d.year, d.category_age, d.treatment_type, d.total_admissions]),
         ];
         downloadCsv('tdi-stats.csv', rows);
-    } else {
+        return;
+    }
+    if (kind === 'emergencies') {
         const em = state.stats.medical_emergencies || [];
         const rows = [
             ['An', 'Categorie varsta', 'Total cazuri'],
             ...em.map(d => [d.year, d.category_age, d.total_cases]),
         ];
         downloadCsv('urgente-medicale.csv', rows);
+        return;
+    }
+    if (kind === 'prevention') {
+        const pv = state.stats.prevention || [];
+        const rows = [
+            ['An', 'Tip', 'Total participanti', 'Total activitati'],
+            ...pv.map(d => [d.year, d.type, d.total_participants, d.total_activities ?? '']),
+        ];
+        downloadCsv('campanii-prevenire.csv', rows);
     }
 }
 
