@@ -19,7 +19,7 @@
     </header>
 
     <main>
-        <p id="status" class="status" hidden></p>
+        <p id="status" class="status" role="status" hidden></p>
 
         <section class="card" id="loginSection" aria-labelledby="loginTitle">
             <h2 id="loginTitle">Autentificare administrator</h2>
@@ -32,8 +32,7 @@
                     <label for="adminPassword">Parola</label>
                     <input type="password" id="adminPassword" name="password" required autocomplete="current-password">
                 </div>
-                <div class="form-field">
-                    <label>&nbsp;</label>
+                <div class="form-field form-field--action">
                     <button type="submit">Login</button>
                 </div>
             </form>
@@ -54,7 +53,7 @@
                     <label for="setupConfirm">Confirma parola</label>
                     <input type="password" id="setupConfirm" name="confirm_password" required minlength="8" autocomplete="new-password">
                 </div>
-                <div class="form-field" style="grid-column: 1 / -1;">
+                <div class="form-field form-field--full">
                     <label for="setupQuestion">Intrebare de securitate</label>
                     <select id="setupQuestion" name="question_id" required>
                         <option value="1">Cum se cheama animalul tau de companie?</option>
@@ -63,12 +62,11 @@
                         <option value="4">Care este cartea ta preferata?</option>
                     </select>
                 </div>
-                <div class="form-field" style="grid-column: 1 / -1;">
+                <div class="form-field form-field--full">
                     <label for="setupAnswer">Raspuns secret</label>
                     <input type="text" id="setupAnswer" name="security_answer" required>
                 </div>
-                <div class="form-field">
-                    <label>&nbsp;</label>
+                <div class="form-field form-field--action">
                     <button type="submit">Salveaza setup</button>
                 </div>
             </form>
@@ -98,8 +96,7 @@
                         <label for="impFile">Fisier CSV</label>
                         <input type="file" id="impFile" name="csv_file" accept=".csv,text/csv" required>
                     </div>
-                    <div class="form-field">
-                        <label>&nbsp;</label>
+                    <div class="form-field form-field--action">
                         <button type="submit">Incarca</button>
                     </div>
                 </form>
@@ -122,8 +119,7 @@
                         <label for="delYear">An</label>
                         <input type="number" id="delYear" name="year" min="2000" max="2100" required>
                     </div>
-                    <div class="form-field">
-                        <label>&nbsp;</label>
+                    <div class="form-field form-field--action">
                         <button type="submit" class="btn-warning">Sterge anul</button>
                     </div>
                 </form>

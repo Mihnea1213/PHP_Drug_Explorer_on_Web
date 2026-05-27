@@ -103,6 +103,14 @@ main {
     gap: 4px;
 }
 
+.form-field--full {
+    grid-column: 1 / -1;
+}
+
+.form-field--action {
+    justify-content: flex-end;
+}
+
 label {
     font-size: 0.85rem;
     color: var(--text-muted);

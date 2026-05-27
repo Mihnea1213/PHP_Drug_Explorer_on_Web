@@ -36,12 +36,11 @@
                     <label for="endYear">An sfarsit</label>
                     <input type="number" id="endYear" name="end_year" value="2022" min="2000" max="2100">
                 </div>
-                <div class="form-field">
-                    <label>&nbsp;</label>
+                <div class="form-field form-field--action">
                     <button type="submit">Aplica filtre</button>
                 </div>
             </form>
-            <p id="status" class="status" hidden></p>
+            <p id="status" class="status" role="status" hidden></p>
         </section>
 
         <section class="card" aria-labelledby="correlationTitle">
@@ -62,9 +61,9 @@
 
             <h3>Export grafic corelatii</h3>
             <div class="button-row">
-                <button type="button" id="correlationPng" class="btn-secondary">PNG</button>
-                <button type="button" id="correlationWebp" class="btn-secondary">WebP</button>
-                <button type="button" id="correlationSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="correlationPng" class="btn-secondary" aria-label="Exporta graficul de corelatii ca PNG">PNG</button>
+                <button type="button" id="correlationWebp" class="btn-secondary" aria-label="Exporta graficul de corelatii ca WebP">WebP</button>
+                <button type="button" id="correlationSvg" class="btn-secondary" aria-label="Exporta graficul de corelatii ca SVG">SVG</button>
             </div>
         </section>
 
@@ -77,9 +76,9 @@
 
             <h3>Export grafic TDI</h3>
             <div class="button-row">
-                <button type="button" id="tdiPng" class="btn-secondary">PNG</button>
-                <button type="button" id="tdiWebp" class="btn-secondary">WebP</button>
-                <button type="button" id="tdiSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="tdiPng" class="btn-secondary" aria-label="Exporta graficul TDI ca PNG">PNG</button>
+                <button type="button" id="tdiWebp" class="btn-secondary" aria-label="Exporta graficul TDI ca WebP">WebP</button>
+                <button type="button" id="tdiSvg" class="btn-secondary" aria-label="Exporta graficul TDI ca SVG">SVG</button>
                 <button type="button" id="tdiCsv" class="btn-secondary">CSV (TDI)</button>
             </div>
         </section>
@@ -93,9 +92,9 @@
 
             <h3>Export grafic urgente</h3>
             <div class="button-row">
-                <button type="button" id="emergenciesPng" class="btn-secondary">PNG</button>
-                <button type="button" id="emergenciesWebp" class="btn-secondary">WebP</button>
-                <button type="button" id="emergenciesSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="emergenciesPng" class="btn-secondary" aria-label="Exporta graficul de urgente ca PNG">PNG</button>
+                <button type="button" id="emergenciesWebp" class="btn-secondary" aria-label="Exporta graficul de urgente ca WebP">WebP</button>
+                <button type="button" id="emergenciesSvg" class="btn-secondary" aria-label="Exporta graficul de urgente ca SVG">SVG</button>
                 <button type="button" id="emergenciesCsv" class="btn-secondary">CSV (Urgente)</button>
             </div>
 
@@ -114,9 +113,9 @@
 
             <h3>Export grafic prevenire</h3>
             <div class="button-row">
-                <button type="button" id="preventionPng" class="btn-secondary">PNG</button>
-                <button type="button" id="preventionWebp" class="btn-secondary">WebP</button>
-                <button type="button" id="preventionSvg" class="btn-secondary">SVG</button>
+                <button type="button" id="preventionPng" class="btn-secondary" aria-label="Exporta graficul de prevenire ca PNG">PNG</button>
+                <button type="button" id="preventionWebp" class="btn-secondary" aria-label="Exporta graficul de prevenire ca WebP">WebP</button>
+                <button type="button" id="preventionSvg" class="btn-secondary" aria-label="Exporta graficul de prevenire ca SVG">SVG</button>
                 <button type="button" id="preventionCsv" class="btn-secondary">CSV (Prevenire)</button>
             </div>
         </section>
