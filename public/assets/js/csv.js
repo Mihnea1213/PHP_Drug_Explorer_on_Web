@@ -15,7 +15,6 @@ function formatField(value) {
 
 export function downloadCsv(filename, rows) {
     const csv = toCsv(rows);
-    // BOM prefix so Excel detects UTF-8 correctly
     const blob = new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' });
     downloadBlob(blob, filename.endsWith('.csv') ? filename : `${filename}.csv`);
 }

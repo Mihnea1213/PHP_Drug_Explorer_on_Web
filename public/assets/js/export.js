@@ -56,7 +56,6 @@ async function rasterize(svgString, svgNode, format) {
             img.onerror = () => reject(new Error('Nu pot incarca SVG-ul pentru rasterizare.'));
             img.src = url;
         });
-        // Fill white so transparent SVG bg renders correctly in PNG/WebP
         ctx.fillStyle = '#ffffff';
         ctx.fillRect(0, 0, width, height);
         ctx.drawImage(img, 0, 0, width, height);

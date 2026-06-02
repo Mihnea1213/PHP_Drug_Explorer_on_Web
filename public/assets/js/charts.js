@@ -1,6 +1,5 @@
 import { clear } from './dom.js';
 
-// Wong palette — widely cited as deuteranopia/protanopia/tritanopia safe.
 const CB_PALETTE = ['#0072B2', '#E69F00', '#009E73', '#D55E00', '#CC79A7', '#56B4E9', '#F0E442'];
 
 const NUMBER_FMT = new Intl.NumberFormat('ro-RO');
@@ -13,8 +12,6 @@ export function renderTdiChart(container, rows, options = {}) {
     const innerW = width - margin.left - margin.right;
     const innerH = height - margin.top - margin.bottom;
 
-    // Rows are multi-criterial: per year we receive a Total bucket plus age/sex/regimen breakdowns
-    // that share the same year. Aggregating everything would double-count.
     const totals = rows.filter(r =>
         r.category_age === 'Total' &&
         (r.treatment_type === 'Total' || r.treatment_type == null)
@@ -128,8 +125,6 @@ export function renderEmergenciesStackedBar(container, rows, options = {}) {
     const innerW = width - margin.left - margin.right;
     const innerH = height - margin.top - margin.bottom;
 
-    // Drop the Total rows or we'd render a "Total" stack alongside the breakdowns
-    // and visually double-count the same cases.
     const breakdown = rows.filter(r => r.category_age && r.category_age !== 'Total');
 
     const years = Array.from(new Set(breakdown.map(d => Number(d.year))))

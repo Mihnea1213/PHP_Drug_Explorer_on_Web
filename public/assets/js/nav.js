@@ -17,8 +17,6 @@ function clearLocalAuth() {
 
 async function onLogout(btn) {
     btn.disabled = true;
-    // Server-side logout only unsets the keys for one role, so call both if both
-    // are present locally to avoid leaving a half-authenticated session behind.
     const actions = [];
     if (adminAuthenticated()) actions.push('admin_logout');
     if (clientHint()) actions.push('client_logout');
@@ -26,7 +24,6 @@ async function onLogout(btn) {
         try {
             await apiPost(action);
         } catch {
-            // Session may already be gone server-side; we still clear locally below.
         }
     }
     clearLocalAuth();

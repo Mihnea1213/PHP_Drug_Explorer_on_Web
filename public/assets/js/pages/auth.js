@@ -36,7 +36,7 @@ async function onLogin(event) {
         const res = await apiPost('login_client', data);
         try {
             localStorage.setItem('client', JSON.stringify({ username: data.username, ts: Date.now() }));
-        } catch { /* localStorage may be blocked */ }
+        } catch { }
         if (res?.csrf_token) {
             sessionStorage.setItem('client_csrf_token', res.csrf_token);
         }
